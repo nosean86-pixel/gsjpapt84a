@@ -1569,7 +1569,9 @@
     { type: 'sofa_corner', name: '코너형 대형 소파', cat: 'sofa', w: 3.10, d: 2.15, h: 0.80, color: '#787d85', icon: 'sofa' },
     { type: 'sofa_3', name: '3인 패브릭 소파', cat: 'sofa', w: 2.20, d: 0.92, h: 0.78, color: '#d6cfc2', icon: 'sofa' },
     { type: 'recliner', name: '1인 리클라이너', cat: 'sofa', w: 0.92, d: 0.96, h: 0.98, color: '#5c4b3c', icon: 'armchair' },
-    { type: 'massage_chair', name: '안마의자', cat: 'sofa', w: 0.80, d: 1.45, h: 1.16, color: '#3b3532', icon: 'armchair' },
+    { type: 'massage_chair', name: '안마의자 (기본)', cat: 'sofa', w: 0.80, d: 1.45, h: 1.16, color: '#3b3532', icon: 'armchair' },
+    { type: 'ceragem_m6', shape: 'massage_chair', brand: '세라젬', name: '파우제 M6 안마의자', cat: 'sofa', w: 0.78, d: 1.135, h: 1.13, color: '#cfc7bc', icon: 'armchair' },
+    { type: 'bodyfriend_falcon', shape: 'massage_chair', brand: '바디프랜드', name: '팔콘 S 안마의자', cat: 'sofa', w: 0.75, d: 1.56, h: 1.16, color: '#3b3836', icon: 'armchair' },
     { type: 'lounge_chair', name: '디자인 라운지체어', cat: 'sofa', w: 0.78, d: 0.76, h: 0.76, color: '#1d4ed8', icon: 'armchair' },
     { type: 'office_chair', name: '오피스/게이밍 체어', cat: 'sofa', w: 0.66, d: 0.66, h: 1.18, color: '#272a30', icon: 'armchair' },
     { type: 'bar_stool', name: '아일랜드 바 체어', cat: 'sofa', w: 0.42, d: 0.42, h: 0.88, color: '#475569', icon: 'armchair' },
@@ -1581,9 +1583,10 @@
     { type: 'baby_crib', name: '아기/유아 침대', cat: 'bed', w: 1.25, d: 0.72, h: 0.92, color: '#e8dcc8', icon: 'baby' },
     // TV·거실장
     { type: 'tv_65', name: '65인치 벽걸이 TV', cat: 'tv', w: 1.45, d: 0.08, h: 0.84, color: '#111827', icon: 'monitor' },
-    { type: 'tv_wall', name: '75인치 벽걸이 TV', cat: 'tv', w: 1.68, d: 0.08, h: 0.96, color: '#111827', icon: 'monitor' },
-    { type: 'tv_85', name: '85인치 대형 TV', cat: 'tv', w: 1.90, d: 0.09, h: 1.09, color: '#111827', icon: 'monitor' },
-    { type: 'standbyme', name: '이동식 스탠드 TV', cat: 'tv', w: 0.62, d: 0.45, h: 1.32, color: '#e5e3de', icon: 'tablet' },
+    { type: 'tv_wall', brand: '삼성', name: 'Neo QLED 75인치 TV', cat: 'tv', w: 1.676, d: 0.04, h: 0.96, color: '#111827', icon: 'monitor' },
+    { type: 'lg_oled_77', shape: 'tv_wall', brand: 'LG', name: '올레드 evo 77인치 TV', cat: 'tv', w: 1.712, d: 0.05, h: 0.982, color: '#0f172a', icon: 'monitor' },
+    { type: 'tv_85', brand: '삼성', name: 'Neo QLED 85인치 TV', cat: 'tv', w: 1.892, d: 0.04, h: 1.086, color: '#111827', icon: 'monitor' },
+    { type: 'standbyme', brand: 'LG', name: '스탠바이미 2 (27")', cat: 'tv', w: 0.623, d: 0.398, h: 1.277, color: '#e5e3de', icon: 'tablet' },
     { type: 'tv_console', name: '플로팅 TV 거실장', cat: 'tv', w: 2.40, d: 0.42, h: 0.34, color: '#33363d', icon: 'tv' },
     // 식탁·테이블
     { type: 'dining_set', name: '6인 마블 식탁세트', cat: 'table', w: 1.75, d: 0.88, h: 0.75, color: '#f3f2ee', icon: 'utensils' },
@@ -1604,17 +1607,25 @@
     { type: 'desk_l', name: 'ㄱ자 코너 책상', cat: 'desk', w: 1.60, d: 1.40, h: 0.75, color: '#e5e2dc', icon: 'laptop' },
     { type: 'desk', name: '책상 & 의자', cat: 'desk', w: 1.40, d: 0.65, h: 0.75, color: '#f1f0ec', icon: 'laptop' },
     { type: 'piano', name: '디지털 피아노', cat: 'desk', w: 1.38, d: 0.44, h: 0.84, color: '#272a30', icon: 'music' },
-    // 주방가전
-    { type: 'fridge_4door', name: '비스포크 4도어 냉장고', cat: 'kitchen_app', w: 0.91, d: 0.72, h: 1.85, color: '#dcd7cf', icon: 'refrigerator' },
-    { type: 'kimchi_fridge', name: '김치냉장고 (스탠드)', cat: 'kitchen_app', w: 0.66, d: 0.70, h: 1.82, color: '#c9c4bc', icon: 'refrigerator' },
-    { type: 'wine_cellar', name: '와인셀러', cat: 'kitchen_app', w: 0.56, d: 0.58, h: 1.25, color: '#1f2329', icon: 'wine' },
-    // 생활·공조가전
-    { type: 'ac_stand', name: '스탠드 에어컨', cat: 'life_app', w: 0.42, d: 0.38, h: 1.88, color: '#f1f0ec', icon: 'snowflake' },
-    { type: 'styler', name: '스타일러/의류관리기', cat: 'life_app', w: 0.60, d: 0.62, h: 1.96, color: '#3b424c', icon: 'shirt' },
-    { type: 'washtower', name: '워시타워 (세탁+건조)', cat: 'life_app', w: 0.70, d: 0.75, h: 1.89, color: '#475569', icon: 'disc-2' },
-    { type: 'robot_vac', name: '로봇청소기 스테이션', cat: 'life_app', w: 0.44, d: 0.48, h: 0.52, color: '#f3f2ee', icon: 'bot' },
-    { type: 'air_purifier', name: '공기청정기 (타워)', cat: 'life_app', w: 0.38, d: 0.38, h: 0.82, color: '#f3f2ee', icon: 'wind' },
-    { type: 'dehumidifier', name: '제습기 / 가습기', cat: 'life_app', w: 0.36, d: 0.28, h: 0.62, color: '#e8e6e1', icon: 'droplets' },
+    // 주방가전 (실제 인기 브랜드 규격)
+    { type: 'fridge_4door', brand: '삼성', name: '비스포크 AI 4도어 키친핏', cat: 'kitchen_app', w: 0.912, d: 0.697, h: 1.853, color: '#e3dfd8', icon: 'refrigerator' },
+    { type: 'lg_dios_870', shape: 'fridge_4door', brand: 'LG', name: '디오스 오브제 4도어 870L', cat: 'kitchen_app', w: 0.914, d: 0.918, h: 1.860, color: '#d6d2cb', icon: 'refrigerator' },
+    { type: 'kimchi_fridge', brand: '삼성', name: '비스포크 김치플러스 490L', cat: 'kitchen_app', w: 0.795, d: 0.787, h: 1.825, color: '#d4cfc7', icon: 'refrigerator' },
+    { type: 'lg_kimchi_491', shape: 'kimchi_fridge', brand: 'LG', name: '디오스 김치톡톡 491L', cat: 'kitchen_app', w: 0.835, d: 0.838, h: 1.860, color: '#c8c4bc', icon: 'refrigerator' },
+    { type: 'wine_cellar', brand: 'LG', name: '디오스 오브제 와인셀러', cat: 'kitchen_app', w: 0.56, d: 0.58, h: 1.25, color: '#1f2329', icon: 'wine' },
+    // 생활·공조가전 (실제 인기·최신 브랜드 규격)
+    { type: 'ac_stand', brand: 'LG', name: '휘센 오브제 타워 에어컨', cat: 'life_app', w: 0.380, d: 0.295, h: 1.915, color: '#f1f0ec', icon: 'snowflake' },
+    { type: 'ss_ac_17', shape: 'ac_stand', brand: '삼성', name: '비스포크 AI 무풍갤러리 17평', cat: 'life_app', w: 0.415, d: 0.309, h: 1.830, color: '#ece9e2', icon: 'snowflake' },
+    { type: 'ss_ac_25', shape: 'ac_stand', brand: '삼성', name: '비스포크 AI 무풍갤러리 25평', cat: 'life_app', w: 0.492, d: 0.356, h: 1.910, color: '#e6e3dc', icon: 'snowflake' },
+    { type: 'washtower', brand: 'LG', name: '트롬 오브제 워시타워 25kg', cat: 'life_app', w: 0.700, d: 0.830, h: 1.890, color: '#d8d5cf', icon: 'disc-2' },
+    { type: 'ss_ai_combo', shape: 'combo_washer', brand: '삼성', name: '비스포크 AI 콤보 25kg', cat: 'life_app', w: 0.686, d: 0.875, h: 1.110, color: '#475569', icon: 'disc-2' },
+    { type: 'styler', brand: 'LG', name: '올 뉴 스타일러 5벌형', cat: 'life_app', w: 0.600, d: 0.620, h: 1.965, color: '#3b424c', icon: 'shirt' },
+    { type: 'ss_airdresser', shape: 'styler', brand: '삼성', name: '비스포크 에어드레서 5벌형', cat: 'life_app', w: 0.595, d: 0.595, h: 1.960, color: '#c8c3ba', icon: 'shirt' },
+    { type: 'robot_vac', brand: '로보락', name: 'S9 MaxV Ultra (도크)', cat: 'life_app', w: 0.409, d: 0.440, h: 0.470, color: '#f3f2ee', icon: 'bot' },
+    { type: 'ss_ai_steam', shape: 'robot_vac', brand: '삼성', name: '비스포크 AI 스팀 (스테이션)', cat: 'life_app', w: 0.444, d: 0.510, h: 0.520, color: '#e6e3dc', icon: 'bot' },
+    { type: 'air_purifier', brand: 'LG', name: '퓨리케어 360° AI+ 100㎡', cat: 'life_app', w: 0.376, d: 0.376, h: 1.073, color: '#f3f2ee', icon: 'wind' },
+    { type: 'ss_cube_air', shape: 'cube_purifier', brand: '삼성', name: '비스포크 큐브 Air 106㎡', cat: 'life_app', w: 0.380, d: 0.406, h: 0.876, color: '#e5e2dc', icon: 'wind' },
+    { type: 'dehumidifier', brand: 'LG', name: '휘센 오브제 제습기', cat: 'life_app', w: 0.36, d: 0.28, h: 0.62, color: '#e8e6e1', icon: 'droplets' },
     // 조명·러그·소품
     { type: 'rug_rect', name: '직사각 러그', cat: 'decor', w: 2.40, d: 1.75, h: 0.02, color: '#787d85', icon: 'square' },
     { type: 'rug_round', name: '원형 포인트 러그', cat: 'decor', w: 1.50, d: 1.50, h: 0.02, color: '#1e40af', icon: 'disc' },
@@ -1645,7 +1656,8 @@
       return m;
     };
 
-    const { type, w, d, h } = spec;
+    const { w, d, h } = spec;
+    const type = spec.shape || spec.type;
     if (type === 'sofa_l') {
       // Base seat + chaise lounge on right
       part(w, 0.36, 0.92, 0, 0.22, -d / 2 + 0.46, mainMat);
@@ -1865,6 +1877,20 @@
         drum.position.set(0, dy, d / 2 + 0.01);
         g.add(drum);
       });
+    } else if (type === 'combo_washer') {
+      // Samsung Bespoke AI Combo all-in-one washer-dryer with top LCD & large drum
+      part(w, h, d, 0, h / 2, 0, mainMat);
+      part(w - 0.14, 0.11, 0.02, 0, h - 0.11, d / 2 + 0.008, darkMat); // Top 7" AI LCD panel
+      const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.04, 28), smokedMirrorMat);
+      drum.rotation.x = Math.PI / 2;
+      drum.position.set(0, 0.52, d / 2 + 0.01);
+      g.add(drum);
+    } else if (type === 'cube_purifier') {
+      // Samsung Bespoke Cube Air dual stacked square tower
+      part(w, h * 0.48, d, 0, h * 0.24, 0, mainMat);
+      part(w, h * 0.48, d, 0, h * 0.74, 0, mainMat);
+      part(w - 0.04, 0.02, d - 0.04, 0, h * 0.49, 0, darkMat);
+      part(w - 0.06, 0.02, d - 0.06, 0, h + 0.005, 0, darkMat);
     } else if (type === 'robot_vac') {
       part(w * 0.72, h, d * 0.45, 0, h / 2, -d / 4, mainMat); // Clean station tower
       const vac = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.09, 24), darkMat);
@@ -3486,21 +3512,36 @@
     });
   }
 
+  function getBrandBadgeHtml(brand) {
+    if (!brand) return '';
+    const styles = {
+      '삼성': 'bg-blue-500/20 text-blue-300 border-blue-400/35',
+      'LG': 'bg-rose-500/20 text-rose-300 border-rose-400/35',
+      '로보락': 'bg-amber-500/20 text-amber-300 border-amber-400/35',
+      '세라젬': 'bg-emerald-500/20 text-emerald-300 border-emerald-400/35',
+      '바디프랜드': 'bg-purple-500/20 text-purple-300 border-purple-400/35'
+    };
+    const cls = styles[brand] || 'bg-slate-700 text-slate-200 border-slate-600';
+    return `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold border ${cls} leading-tight">${brand}</span>`;
+  }
+
   function makeCatalogCard(spec) {
     const btn = document.createElement('button');
+    const fullName = spec.brand ? `${spec.brand} ${spec.name}` : spec.name;
     btn.className = 'p-2 rounded-xl bg-slate-800/75 hover:bg-slate-700/90 border border-slate-700/70 hover:border-blue-500/50 text-left transition flex flex-col gap-1 group relative';
+    btn.title = `${fullName} (${Math.round(spec.w * 1000)}×${Math.round(spec.d * 1000)}×${Math.round(spec.h * 1000)} mm)`;
     btn.innerHTML = `
-      <div class="flex items-center justify-between w-full">
-        <div class="w-6 h-6 rounded-lg flex items-center justify-center bg-slate-900/80 border border-slate-700 group-hover:border-blue-400/50">
-          <i data-lucide="${spec.icon}" class="w-3.5 h-3.5 text-blue-300"></i>
+      <div class="flex items-center justify-between w-full gap-1">
+        <div class="flex items-center gap-1 min-w-0">
+          <div class="w-6 h-6 rounded-lg flex items-center justify-center bg-slate-900/80 border border-slate-700 group-hover:border-blue-400/50 shrink-0">
+            <i data-lucide="${spec.icon}" class="w-3.5 h-3.5 text-blue-300"></i>
+          </div>
+          ${getBrandBadgeHtml(spec.brand)}
         </div>
-        <div class="flex items-center gap-1">
-          <span class="w-2.5 h-2.5 rounded-full border border-white/25" style="background:${spec.color}"></span>
-          <span class="text-[10px] font-bold text-blue-300 opacity-70 group-hover:opacity-100">+추가</span>
-        </div>
+        <span class="text-[10px] font-bold text-blue-300 opacity-75 group-hover:opacity-100 shrink-0">+추가</span>
       </div>
-      <div class="text-[11.5px] font-semibold text-slate-100 leading-tight truncate w-full">${spec.name}</div>
-      <div class="text-[10px] text-slate-400 tabular-nums">${Math.round(spec.w * 100)}×${Math.round(spec.d * 100)} cm</div>
+      <div class="text-[11px] font-semibold text-slate-100 leading-tight line-clamp-2 w-full">${spec.name}</div>
+      <div class="text-[9.5px] text-slate-400 tabular-nums">${Math.round(spec.w * 100)}×${Math.round(spec.d * 100)}×${Math.round(spec.h * 100)}cm</div>
     `;
     btn.addEventListener('click', () => {
       if (!furnitureVisible) setFurnitureVisible(true);
@@ -3514,10 +3555,10 @@
         spawnX = Math.max(0.8, Math.min(13.8, camState.target.x * signX + CX));
         spawnZ = Math.max(1.5, Math.min(9.8, camState.target.z + CZ));
       }
-      addFurnitureItem({ type: spec.type, x: spawnX, z: spawnZ, rot: 0 }, true);
+      addFurnitureItem({ type: spec.type, name: fullName, x: spawnX, z: spawnZ, rot: 0 }, true);
       saveLayoutToStorage();
       if (window.innerWidth < 768) setMobileSidebar(false);
-      showToast(`'${spec.name}' 배치됨 · 드래그해 위치를 맞추세요`);
+      showToast(`'${fullName}' 배치됨 · 드래그해 위치를 맞추세요`);
     });
     return btn;
   }
@@ -3536,7 +3577,8 @@
       const items = FURNITURE_CATALOG.filter((item) => {
         if (item.cat !== cat.id) return false;
         if (!q) return true;
-        return item.name.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q) || item.type.toLowerCase().includes(q);
+        const brandStr = (item.brand || '').toLowerCase();
+        return item.name.toLowerCase().includes(q) || brandStr.includes(q) || cat.name.toLowerCase().includes(q) || item.type.toLowerCase().includes(q);
       });
       if (items.length === 0) return;
       totalRendered += items.length;
