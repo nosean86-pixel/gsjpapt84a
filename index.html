@@ -296,19 +296,11 @@
           <span id="itemCountBadge" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">0개 배치됨</span>
         </div>
 
-        <!-- Category Filter Pills -->
-        <div id="catFilterBar" class="flex flex-wrap gap-1">
-          <button data-cat="all" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-blue-600 text-white">전체</button>
-          <button data-cat="living" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">거실</button>
-          <button data-cat="bedroom" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">침실</button>
-          <button data-cat="dining" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">주방·식당</button>
-          <button data-cat="study" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">서재</button>
-          <button data-cat="appliance" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-amber-200 hover:bg-slate-700">가전</button>
-          <button data-cat="decor" class="cat-pill px-2 py-1 rounded-md text-[11px] font-medium bg-slate-800 text-slate-300 hover:bg-slate-700">조명·소품</button>
-        </div>
+        <!-- Category Filter Pills (By Furniture / Appliance Type) -->
+        <div id="catFilterBar" class="flex flex-wrap gap-1"></div>
 
-        <!-- Furniture Grid -->
-        <div id="furnitureCatalogGrid" class="grid grid-cols-2 gap-2"></div>
+        <!-- Grouped Furniture & Appliance Catalog -->
+        <div id="furnitureCatalogGrid" class="space-y-3"></div>
       </div>
 
       <!-- Tab 2: Finishes & Lighting -->
@@ -1557,57 +1549,73 @@
   // =========================================================================
   // 6. MOVABLE FURNITURE CATALOG & 3D PROCEDURAL BUILDERS
   // =========================================================================
+  const CATALOG_CATEGORIES = [
+    { id: 'all', name: '전체', icon: 'layout-grid', accent: 'text-blue-300' },
+    { id: 'sofa', name: '소파·체어', icon: 'sofa', accent: 'text-sky-300' },
+    { id: 'bed', name: '침대', icon: 'bed-double', accent: 'text-indigo-300' },
+    { id: 'tv', name: 'TV·거실장', icon: 'tv', accent: 'text-cyan-300' },
+    { id: 'table', name: '식탁·테이블', icon: 'utensils', accent: 'text-emerald-300' },
+    { id: 'storage', name: '수납·화장대', icon: 'door-closed', accent: 'text-violet-300' },
+    { id: 'desk', name: '책상·피아노', icon: 'laptop', accent: 'text-blue-300' },
+    { id: 'kitchen_app', name: '주방가전', icon: 'refrigerator', accent: 'text-amber-300' },
+    { id: 'life_app', name: '생활·공조가전', icon: 'snowflake', accent: 'text-amber-300' },
+    { id: 'decor', name: '조명·러그·소품', icon: 'sparkles', accent: 'text-pink-300' }
+  ];
+
   const FURNITURE_CATALOG = [
-    // 거실 (Living)
-    { type: 'sofa_l', name: 'L형 카우치 소파', cat: 'living', w: 2.95, d: 1.65, h: 0.78, color: '#394860', icon: 'sofa' },
-    { type: 'sofa_4', name: '4인 일자 소파', cat: 'living', w: 2.80, d: 0.98, h: 0.80, color: '#d6cfc2', icon: 'sofa' },
-    { type: 'sofa_corner', name: '코너형 대형 소파', cat: 'living', w: 3.10, d: 2.15, h: 0.80, color: '#787d85', icon: 'sofa' },
-    { type: 'sofa_3', name: '3인 패브릭 소파', cat: 'living', w: 2.20, d: 0.92, h: 0.78, color: '#d6cfc2', icon: 'sofa' },
-    { type: 'recliner', name: '1인 리클라이너', cat: 'living', w: 0.92, d: 0.96, h: 0.98, color: '#5c4b3c', icon: 'armchair' },
-    { type: 'massage_chair', name: '안마의자', cat: 'living', w: 0.80, d: 1.45, h: 1.16, color: '#3b3532', icon: 'armchair' },
-    { type: 'coffee_table', name: '유리 커피테이블', cat: 'living', w: 1.25, d: 0.72, h: 0.36, color: '#2b303a', icon: 'circle' },
-    { type: 'round_table', name: '원형 소파테이블', cat: 'living', w: 0.85, d: 0.85, h: 0.38, color: '#c8b69e', icon: 'circle' },
-    { type: 'tv_console', name: '플로팅 TV 거실장', cat: 'living', w: 2.40, d: 0.42, h: 0.34, color: '#33363d', icon: 'tv' },
-    { type: 'tv_65', name: '65인치 벽걸이 TV', cat: 'living', w: 1.45, d: 0.08, h: 0.84, color: '#111827', icon: 'monitor' },
-    { type: 'tv_wall', name: '75인치 벽걸이 TV', cat: 'living', w: 1.68, d: 0.08, h: 0.96, color: '#111827', icon: 'monitor' },
-    { type: 'tv_85', name: '85인치 대형 TV', cat: 'living', w: 1.90, d: 0.09, h: 1.09, color: '#111827', icon: 'monitor' },
-    { type: 'standbyme', name: '이동식 스탠드 TV', cat: 'living', w: 0.62, d: 0.45, h: 1.32, color: '#e5e3de', icon: 'tablet' },
-    { type: 'piano', name: '디지털 피아노', cat: 'living', w: 1.38, d: 0.44, h: 0.84, color: '#272a30', icon: 'music' },
-    // 침실 (Bedroom)
-    { type: 'bed_family', name: '라지킹/패밀리 침대', cat: 'bedroom', w: 2.20, d: 2.15, h: 1.08, color: '#5c5852', icon: 'bed-double' },
-    { type: 'bed_king', name: '킹 호텔형 침대', cat: 'bedroom', w: 1.85, d: 2.15, h: 1.05, color: '#4d5159', icon: 'bed-double' },
-    { type: 'bed_queen', name: '퀸 침대 (160×210)', cat: 'bedroom', w: 1.60, d: 2.10, h: 1.00, color: '#787d85', icon: 'bed-double' },
-    { type: 'bed_single', name: '슈퍼싱글 침대', cat: 'bedroom', w: 1.15, d: 2.05, h: 0.95, color: '#284d85', icon: 'bed-single' },
-    { type: 'baby_crib', name: '아기/유아 침대', cat: 'bedroom', w: 1.25, d: 0.72, h: 0.92, color: '#e8dcc8', icon: 'baby' },
-    { type: 'vanity', name: '화장대 & 거울', cat: 'bedroom', w: 1.10, d: 0.45, h: 1.42, color: '#f1f0ec', icon: 'sparkles' },
-    { type: 'nightstand', name: '협탁 & 램프', cat: 'bedroom', w: 0.55, d: 0.42, h: 0.52, color: '#272a30', icon: 'lamp' },
-    { type: 'wardrobe', name: '붙박이장/옷장', cat: 'bedroom', w: 1.60, d: 0.60, h: 2.12, color: '#ece9e2', icon: 'door-closed' },
-    { type: 'dresser', name: '수납장 / 서랍장', cat: 'bedroom', w: 1.20, d: 0.45, h: 0.82, color: '#ece9e2', icon: 'archive' },
-    { type: 'hanger_rack', name: '행거 / 드레스랙', cat: 'bedroom', w: 1.20, d: 0.48, h: 1.72, color: '#272a30', icon: 'shirt' },
-    { type: 'full_mirror', name: '전신 거울', cat: 'bedroom', w: 0.56, d: 0.36, h: 1.72, color: '#d4af6a', icon: 'rectangle-vertical' },
-    // 주방·식당 (Dining & Kitchen)
-    { type: 'dining_set', name: '6인 마블 식탁세트', cat: 'dining', w: 1.75, d: 0.88, h: 0.75, color: '#f3f2ee', icon: 'utensils' },
-    { type: 'dining_4', name: '4인 식탁세트', cat: 'dining', w: 1.40, d: 0.80, h: 0.75, color: '#d6cfc2', icon: 'utensils' },
-    { type: 'dining_round', name: '원형 4인 식탁세트', cat: 'dining', w: 1.10, d: 1.10, h: 0.75, color: '#f3f2ee', icon: 'circle-dot' },
-    { type: 'bar_stool', name: '아일랜드 바 체어', cat: 'dining', w: 0.42, d: 0.42, h: 0.88, color: '#475569', icon: 'armchair' },
-    { type: 'home_cafe', name: '홈카페장 / 렌지대', cat: 'dining', w: 1.20, d: 0.48, h: 0.92, color: '#f1f0ec', icon: 'coffee' },
-    // 서재 (Study)
-    { type: 'desk_l', name: 'ㄱ자 코너 책상', cat: 'study', w: 1.60, d: 1.40, h: 0.75, color: '#e5e2dc', icon: 'laptop' },
-    { type: 'desk', name: '책상 & 의자', cat: 'study', w: 1.40, d: 0.65, h: 0.75, color: '#f1f0ec', icon: 'laptop' },
-    { type: 'office_chair', name: '오피스/게이밍 체어', cat: 'study', w: 0.66, d: 0.66, h: 1.18, color: '#272a30', icon: 'armchair' },
-    { type: 'lounge_chair', name: '디자인 라운지체어', cat: 'study', w: 0.78, d: 0.76, h: 0.76, color: '#1d4ed8', icon: 'armchair' },
-    { type: 'bookshelf', name: '시스템 책장', cat: 'study', w: 1.35, d: 0.36, h: 1.92, color: '#e2e5ea', icon: 'library' },
-    // 가전 (Appliances)
-    { type: 'ac_stand', name: '스탠드 에어컨', cat: 'appliance', w: 0.42, d: 0.38, h: 1.88, color: '#f1f0ec', icon: 'snowflake' },
-    { type: 'fridge_4door', name: '비스포크 4도어 냉장고', cat: 'appliance', w: 0.91, d: 0.72, h: 1.85, color: '#dcd7cf', icon: 'refrigerator' },
-    { type: 'kimchi_fridge', name: '김치냉장고 (스탠드)', cat: 'appliance', w: 0.66, d: 0.70, h: 1.82, color: '#c9c4bc', icon: 'refrigerator' },
-    { type: 'wine_cellar', name: '와인셀러', cat: 'appliance', w: 0.56, d: 0.58, h: 1.25, color: '#1f2329', icon: 'wine' },
-    { type: 'styler', name: '스타일러/의류관리기', cat: 'appliance', w: 0.60, d: 0.62, h: 1.96, color: '#3b424c', icon: 'shirt' },
-    { type: 'washtower', name: '워시타워 (세탁+건조)', cat: 'appliance', w: 0.70, d: 0.75, h: 1.89, color: '#475569', icon: 'disc-2' },
-    { type: 'robot_vac', name: '로봇청소기 스테이션', cat: 'appliance', w: 0.44, d: 0.48, h: 0.52, color: '#f3f2ee', icon: 'bot' },
-    { type: 'air_purifier', name: '공기청정기 (타워)', cat: 'appliance', w: 0.38, d: 0.38, h: 0.82, color: '#f3f2ee', icon: 'wind' },
-    { type: 'dehumidifier', name: '제습기 / 가습기', cat: 'appliance', w: 0.36, d: 0.28, h: 0.62, color: '#e8e6e1', icon: 'droplets' },
-    // 조명·소품 (Decor)
+    // 소파·체어
+    { type: 'sofa_l', name: 'L형 카우치 소파', cat: 'sofa', w: 2.95, d: 1.65, h: 0.78, color: '#394860', icon: 'sofa' },
+    { type: 'sofa_4', name: '4인 일자 소파', cat: 'sofa', w: 2.80, d: 0.98, h: 0.80, color: '#d6cfc2', icon: 'sofa' },
+    { type: 'sofa_corner', name: '코너형 대형 소파', cat: 'sofa', w: 3.10, d: 2.15, h: 0.80, color: '#787d85', icon: 'sofa' },
+    { type: 'sofa_3', name: '3인 패브릭 소파', cat: 'sofa', w: 2.20, d: 0.92, h: 0.78, color: '#d6cfc2', icon: 'sofa' },
+    { type: 'recliner', name: '1인 리클라이너', cat: 'sofa', w: 0.92, d: 0.96, h: 0.98, color: '#5c4b3c', icon: 'armchair' },
+    { type: 'massage_chair', name: '안마의자', cat: 'sofa', w: 0.80, d: 1.45, h: 1.16, color: '#3b3532', icon: 'armchair' },
+    { type: 'lounge_chair', name: '디자인 라운지체어', cat: 'sofa', w: 0.78, d: 0.76, h: 0.76, color: '#1d4ed8', icon: 'armchair' },
+    { type: 'office_chair', name: '오피스/게이밍 체어', cat: 'sofa', w: 0.66, d: 0.66, h: 1.18, color: '#272a30', icon: 'armchair' },
+    { type: 'bar_stool', name: '아일랜드 바 체어', cat: 'sofa', w: 0.42, d: 0.42, h: 0.88, color: '#475569', icon: 'armchair' },
+    // 침대
+    { type: 'bed_family', name: '라지킹/패밀리 침대', cat: 'bed', w: 2.20, d: 2.15, h: 1.08, color: '#5c5852', icon: 'bed-double' },
+    { type: 'bed_king', name: '킹 호텔형 침대', cat: 'bed', w: 1.85, d: 2.15, h: 1.05, color: '#4d5159', icon: 'bed-double' },
+    { type: 'bed_queen', name: '퀸 침대 (160×210)', cat: 'bed', w: 1.60, d: 2.10, h: 1.00, color: '#787d85', icon: 'bed-double' },
+    { type: 'bed_single', name: '슈퍼싱글 침대', cat: 'bed', w: 1.15, d: 2.05, h: 0.95, color: '#284d85', icon: 'bed-single' },
+    { type: 'baby_crib', name: '아기/유아 침대', cat: 'bed', w: 1.25, d: 0.72, h: 0.92, color: '#e8dcc8', icon: 'baby' },
+    // TV·거실장
+    { type: 'tv_65', name: '65인치 벽걸이 TV', cat: 'tv', w: 1.45, d: 0.08, h: 0.84, color: '#111827', icon: 'monitor' },
+    { type: 'tv_wall', name: '75인치 벽걸이 TV', cat: 'tv', w: 1.68, d: 0.08, h: 0.96, color: '#111827', icon: 'monitor' },
+    { type: 'tv_85', name: '85인치 대형 TV', cat: 'tv', w: 1.90, d: 0.09, h: 1.09, color: '#111827', icon: 'monitor' },
+    { type: 'standbyme', name: '이동식 스탠드 TV', cat: 'tv', w: 0.62, d: 0.45, h: 1.32, color: '#e5e3de', icon: 'tablet' },
+    { type: 'tv_console', name: '플로팅 TV 거실장', cat: 'tv', w: 2.40, d: 0.42, h: 0.34, color: '#33363d', icon: 'tv' },
+    // 식탁·테이블
+    { type: 'dining_set', name: '6인 마블 식탁세트', cat: 'table', w: 1.75, d: 0.88, h: 0.75, color: '#f3f2ee', icon: 'utensils' },
+    { type: 'dining_4', name: '4인 식탁세트', cat: 'table', w: 1.40, d: 0.80, h: 0.75, color: '#d6cfc2', icon: 'utensils' },
+    { type: 'dining_round', name: '원형 4인 식탁세트', cat: 'table', w: 1.10, d: 1.10, h: 0.75, color: '#f3f2ee', icon: 'circle-dot' },
+    { type: 'coffee_table', name: '유리 커피테이블', cat: 'table', w: 1.25, d: 0.72, h: 0.36, color: '#2b303a', icon: 'circle' },
+    { type: 'round_table', name: '원형 소파테이블', cat: 'table', w: 0.85, d: 0.85, h: 0.38, color: '#c8b69e', icon: 'circle' },
+    // 수납·화장대
+    { type: 'wardrobe', name: '붙박이장/옷장', cat: 'storage', w: 1.60, d: 0.60, h: 2.12, color: '#ece9e2', icon: 'door-closed' },
+    { type: 'dresser', name: '수납장 / 서랍장', cat: 'storage', w: 1.20, d: 0.45, h: 0.82, color: '#ece9e2', icon: 'archive' },
+    { type: 'vanity', name: '화장대 & 거울', cat: 'storage', w: 1.10, d: 0.45, h: 1.42, color: '#f1f0ec', icon: 'sparkles' },
+    { type: 'nightstand', name: '협탁 & 램프', cat: 'storage', w: 0.55, d: 0.42, h: 0.52, color: '#272a30', icon: 'lamp' },
+    { type: 'bookshelf', name: '시스템 책장', cat: 'storage', w: 1.35, d: 0.36, h: 1.92, color: '#e2e5ea', icon: 'library' },
+    { type: 'home_cafe', name: '홈카페장 / 렌지대', cat: 'storage', w: 1.20, d: 0.48, h: 0.92, color: '#f1f0ec', icon: 'coffee' },
+    { type: 'hanger_rack', name: '행거 / 드레스랙', cat: 'storage', w: 1.20, d: 0.48, h: 1.72, color: '#272a30', icon: 'shirt' },
+    { type: 'full_mirror', name: '전신 거울', cat: 'storage', w: 0.56, d: 0.36, h: 1.72, color: '#d4af6a', icon: 'rectangle-vertical' },
+    // 책상·피아노
+    { type: 'desk_l', name: 'ㄱ자 코너 책상', cat: 'desk', w: 1.60, d: 1.40, h: 0.75, color: '#e5e2dc', icon: 'laptop' },
+    { type: 'desk', name: '책상 & 의자', cat: 'desk', w: 1.40, d: 0.65, h: 0.75, color: '#f1f0ec', icon: 'laptop' },
+    { type: 'piano', name: '디지털 피아노', cat: 'desk', w: 1.38, d: 0.44, h: 0.84, color: '#272a30', icon: 'music' },
+    // 주방가전
+    { type: 'fridge_4door', name: '비스포크 4도어 냉장고', cat: 'kitchen_app', w: 0.91, d: 0.72, h: 1.85, color: '#dcd7cf', icon: 'refrigerator' },
+    { type: 'kimchi_fridge', name: '김치냉장고 (스탠드)', cat: 'kitchen_app', w: 0.66, d: 0.70, h: 1.82, color: '#c9c4bc', icon: 'refrigerator' },
+    { type: 'wine_cellar', name: '와인셀러', cat: 'kitchen_app', w: 0.56, d: 0.58, h: 1.25, color: '#1f2329', icon: 'wine' },
+    // 생활·공조가전
+    { type: 'ac_stand', name: '스탠드 에어컨', cat: 'life_app', w: 0.42, d: 0.38, h: 1.88, color: '#f1f0ec', icon: 'snowflake' },
+    { type: 'styler', name: '스타일러/의류관리기', cat: 'life_app', w: 0.60, d: 0.62, h: 1.96, color: '#3b424c', icon: 'shirt' },
+    { type: 'washtower', name: '워시타워 (세탁+건조)', cat: 'life_app', w: 0.70, d: 0.75, h: 1.89, color: '#475569', icon: 'disc-2' },
+    { type: 'robot_vac', name: '로봇청소기 스테이션', cat: 'life_app', w: 0.44, d: 0.48, h: 0.52, color: '#f3f2ee', icon: 'bot' },
+    { type: 'air_purifier', name: '공기청정기 (타워)', cat: 'life_app', w: 0.38, d: 0.38, h: 0.82, color: '#f3f2ee', icon: 'wind' },
+    { type: 'dehumidifier', name: '제습기 / 가습기', cat: 'life_app', w: 0.36, d: 0.28, h: 0.62, color: '#e8e6e1', icon: 'droplets' },
+    // 조명·러그·소품
     { type: 'rug_rect', name: '직사각 러그', cat: 'decor', w: 2.40, d: 1.75, h: 0.02, color: '#787d85', icon: 'square' },
     { type: 'rug_round', name: '원형 포인트 러그', cat: 'decor', w: 1.50, d: 1.50, h: 0.02, color: '#1e40af', icon: 'disc' },
     { type: 'floor_lamp', name: '플로어 스탠드', cat: 'decor', w: 0.38, d: 0.38, h: 1.62, color: '#fbbf24', icon: 'lamp-floor' },
@@ -3447,69 +3455,128 @@
     });
   }
 
-  // Populate Furniture Catalog
+  // Populate Furniture & Appliance Type Category Pills + Grouped Catalog
   let activeCat = 'all';
   let furnSearchQuery = '';
-  function renderCatalog() {
-    const grid = document.getElementById('furnitureCatalogGrid');
-    grid.innerHTML = '';
-    const q = furnSearchQuery.trim().toLowerCase();
-    const list = FURNITURE_CATALOG.filter((c) => {
-      const catOk = activeCat === 'all' || c.cat === activeCat;
-      const qOk = !q || c.name.toLowerCase().includes(q) || c.type.toLowerCase().includes(q);
-      return catOk && qOk;
-    });
-    if (list.length === 0) {
-      grid.innerHTML = '<div class="col-span-2 py-6 text-center text-xs text-slate-400">검색 결과가 없습니다</div>';
-      return;
-    }
-    list.forEach((spec) => {
+  const collapsedCats = new Set();
+
+  function renderCategoryPills() {
+    const bar = document.getElementById('catFilterBar');
+    if (!bar) return;
+    bar.innerHTML = '';
+    CATALOG_CATEGORIES.forEach((cat) => {
+      const count = cat.id === 'all'
+        ? FURNITURE_CATALOG.length
+        : FURNITURE_CATALOG.filter((c) => c.cat === cat.id).length;
+      const act = activeCat === cat.id;
       const btn = document.createElement('button');
-      btn.className = 'p-2.5 rounded-xl bg-slate-800/75 hover:bg-slate-700/90 border border-slate-700/70 hover:border-blue-500/50 text-left transition flex flex-col gap-1.5 group';
-      btn.innerHTML = `
-        <div class="flex items-center justify-between w-full">
-          <div class="w-7 h-7 rounded-lg flex items-center justify-center bg-slate-900/80 border border-slate-700 group-hover:border-blue-400/50">
-            <i data-lucide="${spec.icon}" class="w-3.5 h-3.5 text-blue-300"></i>
-          </div>
-          <span class="w-3 h-3 rounded-full border border-white/25" style="background:${spec.color}"></span>
-        </div>
-        <div class="text-xs font-semibold text-slate-100 leading-tight">${spec.name}</div>
-        <div class="text-[10px] text-slate-400">${Math.round(spec.w * 100)}×${Math.round(spec.d * 100)} cm</div>
-      `;
+      btn.className = `px-2 py-1 rounded-lg text-[11px] font-medium flex items-center gap-1 transition border ${
+        act
+          ? 'bg-blue-600 text-white border-blue-500 shadow-sm'
+          : 'bg-slate-800/90 text-slate-300 border-slate-700/70 hover:bg-slate-700'
+      }`;
+      btn.innerHTML = `<span>${cat.name}</span><span class="text-[9.5px] opacity-75">${count}</span>`;
       btn.addEventListener('click', () => {
-        if (!furnitureVisible) setFurnitureVisible(true);
-        let spawnX, spawnZ;
-        if (focusedRoomId && ROOM_BOUNDS[focusedRoomId]) {
-          const rb = ROOM_BOUNDS[focusedRoomId];
-          spawnX = (rb[0] + rb[2]) / 2;
-          spawnZ = (rb[1] + rb[3]) / 2;
-        } else {
-          const signX = isMirrored ? -1 : 1;
-          spawnX = Math.max(0.8, Math.min(13.8, camState.target.x * signX + CX));
-          spawnZ = Math.max(1.5, Math.min(9.8, camState.target.z + CZ));
-        }
-        addFurnitureItem({ type: spec.type, x: spawnX, z: spawnZ, rot: 0 }, true);
-        saveLayoutToStorage();
-        if (window.innerWidth < 768) setMobileSidebar(false);
-        showToast(`'${spec.name}' 배치됨 · 드래그해 위치를 맞추세요`);
+        activeCat = cat.id;
+        collapsedCats.delete(cat.id);
+        renderCategoryPills();
+        renderCatalog();
       });
-      grid.appendChild(btn);
+      bar.appendChild(btn);
     });
-    if (window.lucide) window.lucide.createIcons();
   }
 
-  document.querySelectorAll('.cat-pill').forEach((pill) => {
-    pill.addEventListener('click', () => {
-      activeCat = pill.dataset.cat;
-      document.querySelectorAll('.cat-pill').forEach((p) => {
-        p.classList.remove('bg-blue-600', 'text-white');
-        p.classList.add('bg-slate-800', 'text-slate-300');
-      });
-      pill.classList.add('bg-blue-600', 'text-white');
-      pill.classList.remove('bg-slate-800', 'text-slate-300');
-      renderCatalog();
+  function makeCatalogCard(spec) {
+    const btn = document.createElement('button');
+    btn.className = 'p-2 rounded-xl bg-slate-800/75 hover:bg-slate-700/90 border border-slate-700/70 hover:border-blue-500/50 text-left transition flex flex-col gap-1 group relative';
+    btn.innerHTML = `
+      <div class="flex items-center justify-between w-full">
+        <div class="w-6 h-6 rounded-lg flex items-center justify-center bg-slate-900/80 border border-slate-700 group-hover:border-blue-400/50">
+          <i data-lucide="${spec.icon}" class="w-3.5 h-3.5 text-blue-300"></i>
+        </div>
+        <div class="flex items-center gap-1">
+          <span class="w-2.5 h-2.5 rounded-full border border-white/25" style="background:${spec.color}"></span>
+          <span class="text-[10px] font-bold text-blue-300 opacity-70 group-hover:opacity-100">+추가</span>
+        </div>
+      </div>
+      <div class="text-[11.5px] font-semibold text-slate-100 leading-tight truncate w-full">${spec.name}</div>
+      <div class="text-[10px] text-slate-400 tabular-nums">${Math.round(spec.w * 100)}×${Math.round(spec.d * 100)} cm</div>
+    `;
+    btn.addEventListener('click', () => {
+      if (!furnitureVisible) setFurnitureVisible(true);
+      let spawnX, spawnZ;
+      if (focusedRoomId && ROOM_BOUNDS[focusedRoomId]) {
+        const rb = ROOM_BOUNDS[focusedRoomId];
+        spawnX = (rb[0] + rb[2]) / 2;
+        spawnZ = (rb[1] + rb[3]) / 2;
+      } else {
+        const signX = isMirrored ? -1 : 1;
+        spawnX = Math.max(0.8, Math.min(13.8, camState.target.x * signX + CX));
+        spawnZ = Math.max(1.5, Math.min(9.8, camState.target.z + CZ));
+      }
+      addFurnitureItem({ type: spec.type, x: spawnX, z: spawnZ, rot: 0 }, true);
+      saveLayoutToStorage();
+      if (window.innerWidth < 768) setMobileSidebar(false);
+      showToast(`'${spec.name}' 배치됨 · 드래그해 위치를 맞추세요`);
     });
-  });
+    return btn;
+  }
+
+  function renderCatalog() {
+    const containerEl = document.getElementById('furnitureCatalogGrid');
+    containerEl.innerHTML = '';
+    const q = furnSearchQuery.trim().toLowerCase();
+
+    const targetCats = activeCat === 'all'
+      ? CATALOG_CATEGORIES.filter((c) => c.id !== 'all')
+      : CATALOG_CATEGORIES.filter((c) => c.id === activeCat);
+
+    let totalRendered = 0;
+    targetCats.forEach((cat) => {
+      const items = FURNITURE_CATALOG.filter((item) => {
+        if (item.cat !== cat.id) return false;
+        if (!q) return true;
+        return item.name.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q) || item.type.toLowerCase().includes(q);
+      });
+      if (items.length === 0) return;
+      totalRendered += items.length;
+
+      const section = document.createElement('div');
+      section.className = 'space-y-1.5';
+
+      const isCollapsed = !q && activeCat === 'all' && collapsedCats.has(cat.id);
+      const header = document.createElement('button');
+      header.className = 'w-full flex items-center justify-between px-2 py-1 rounded-lg bg-slate-900/75 hover:bg-slate-800/90 border border-slate-700/60 transition';
+      header.innerHTML = `
+        <span class="flex items-center gap-1.5 text-[11px] font-bold text-slate-200">
+          <i data-lucide="${cat.icon}" class="w-3.5 h-3.5 ${cat.accent}"></i>
+          <span>${cat.name}</span>
+          <span class="text-[10px] font-medium px-1.5 py-0.2 rounded-full bg-slate-800 text-slate-400">${items.length}</span>
+        </span>
+        <i data-lucide="${isCollapsed ? 'chevron-right' : 'chevron-down'}" class="w-3.5 h-3.5 text-slate-400"></i>
+      `;
+      header.addEventListener('click', () => {
+        if (collapsedCats.has(cat.id)) collapsedCats.delete(cat.id);
+        else collapsedCats.add(cat.id);
+        renderCatalog();
+      });
+      section.appendChild(header);
+
+      if (!isCollapsed) {
+        const grid = document.createElement('div');
+        grid.className = 'grid grid-cols-2 gap-1.5';
+        items.forEach((spec) => grid.appendChild(makeCatalogCard(spec)));
+        section.appendChild(grid);
+      }
+
+      containerEl.appendChild(section);
+    });
+
+    if (totalRendered === 0) {
+      containerEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">검색 결과가 없습니다</div>';
+    }
+    if (window.lucide) window.lucide.createIcons();
+  }
 
   document.getElementById('furnSearchInput').addEventListener('input', (e) => {
     furnSearchQuery = e.target.value;
@@ -4137,6 +4204,7 @@
 
   // Initialize App
   renderBundlePresets();
+  renderCategoryPills();
   renderCatalog();
   renderFinishes();
   renderRoomPresets();
