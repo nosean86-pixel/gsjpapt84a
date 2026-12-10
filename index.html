@@ -219,6 +219,9 @@
       <button id="btnToggleSnap" class="hidden xl:flex px-2 py-1.5 rounded-lg text-xs font-medium bg-blue-600/25 text-blue-300 border border-blue-500/40 hover:bg-blue-600/35 items-center gap-1 transition" title="10cm 그리드 스냅">
         <i data-lucide="grid" class="w-3.5 h-3.5"></i>
       </button>
+      <button id="btnFullReset" class="px-2 py-1.5 rounded-lg text-xs font-medium bg-slate-800/85 text-rose-200 border border-rose-500/35 hover:bg-rose-600/30 flex items-center gap-1 transition" title="모든 가구 배치·마감·시점·설정을 초기 기본값으로 복원">
+        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-400"></i><span class="hidden sm:inline">초기화</span>
+      </button>
     </div>
 
     <!-- Center View Mode Controls (full-width sleek bar on row 2 on mobile, centered on desktop) -->
@@ -388,6 +391,9 @@
           </div>
           <button id="btnShareLink" class="mt-1.5 w-full py-2 px-2.5 rounded-lg text-xs font-semibold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 flex items-center justify-center gap-1.5 transition">
             <i data-lucide="share-2" class="w-3.5 h-3.5"></i>현재 배치 링크 복사 (공유)
+          </button>
+          <button id="btnFullResetSidebar" class="mt-1.5 w-full py-2 px-2.5 rounded-lg text-xs font-semibold bg-rose-600/20 hover:bg-rose-600/35 text-rose-200 border border-rose-500/35 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>전체 기본값 초기화 (배치+모든 설정)
           </button>
           <input id="fileImportInput" type="file" accept=".json" class="hidden" />
         </div>
@@ -3598,6 +3604,74 @@
       showToast('링크 생성 중 오류가 발생했습니다');
     }
   });
+
+  // Full Factory Reset: restores default furniture layout + all finishes, lighting, camera, toggles & storage
+  function resetToFactoryDefaults() {
+    try { localStorage.removeItem(STORAGE_KEY); } catch (_) {}
+    if (location.hash && location.hash.startsWith('#layout=')) {
+      history.replaceState(null, '', location.pathname + location.search);
+    }
+
+    // 1. Exit special modes
+    if (photorealMode) setPhotorealMode(false);
+    if (blueprintActive) {
+      blueprintActive = false;
+      const bpBtn = document.getElementById('btnBlueprintDims');
+      bpBtn.classList.remove('bg-teal-600', 'text-white');
+      bpBtn.classList.add('bg-slate-800/85', 'text-teal-200');
+    }
+    if (measureMode) setMeasureMode(false);
+    clearAllMeasures();
+    focusedRoomId = null;
+    isolateFocusedRoom = false;
+
+    // 2. Restore default finishes (Floor[0], Wall[0], ArtWall[0])
+    const f0 = FLOOR_FINISHES[0];
+    if (mainFloorMat.map) mainFloorMat.map.dispose();
+    mainFloorMat.map = f0.tex();
+    mainFloorMat.needsUpdate = true;
+    document.querySelectorAll('#floorFinishGrid .swatch-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+
+    const w0 = WALL_FINISHES[0];
+    wallMat.color.set(w0.color);
+    document.querySelectorAll('#wallFinishGrid .swatch-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+
+    const a0 = ARTWALL_FINISHES[0];
+    if (artWallMat.map) artWallMat.map.dispose();
+    artWallMat.map = a0.tex ? a0.tex() : null;
+    artWallMat.color.setHex(a0.color);
+    artWallMat.needsUpdate = true;
+    document.querySelectorAll('#artWallGrid .swatch-btn').forEach((b, i) => b.classList.toggle('active', i === 0));
+
+    // 3. Restore mirror, ceiling, snap, lighting, indirect LED, labels & furniture visibility
+    isMirrored = false;
+    aptRoot.scale.x = 1;
+    document.getElementById('chkMirror').checked = false;
+    ceilingGroup.visible = false;
+    document.getElementById('chkCeiling').checked = false;
+    setSnapEnabled(true);
+    indirectEnabled = true;
+    document.getElementById('chkIndirectLED').checked = true;
+    applyLighting('day');
+    if (!furnitureVisible) setFurnitureVisible(true);
+
+    // 4. Restore default 3D view, camera FOV & default Model-House furniture layout
+    camera.fov = 44;
+    camera.updateProjectionMatrix();
+    applyViewMode('full');
+    applyRoomIsolation();
+    setDimDisplayMode('all');
+    clearAllFurniture();
+    MODEL_HOUSE_PRESET.forEach((cfg) => addFurnitureItem(cfg, false));
+
+    const p = ROOM_PRESETS[0];
+    setCameraGoal(p.pos[0], p.pos[1], p.pos[2], p.r, p.th, p.ph);
+    if (window.innerWidth < 768) setMobileSidebar(false);
+    showToast('모든 배치와 설정이 초기 기본값으로 복원되었습니다');
+  }
+
+  document.getElementById('btnFullReset').addEventListener('click', resetToFactoryDefaults);
+  document.getElementById('btnFullResetSidebar').addEventListener('click', resetToFactoryDefaults);
 
   // Preset & JSON Export/Import
   document.getElementById('btnResetModelHouse').addEventListener('click', () => {
