@@ -269,8 +269,8 @@
 
       <!-- Tab 1: Furniture Catalog -->
       <div id="tab-furniture" class="flex-1 overflow-y-auto custom-scroll p-3 space-y-3">
-        <div id="furnEditNotice" class="p-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] text-amber-200 leading-snug">
-          <b>공간 선택 필요:</b> 3D 화면에서 <b>대표공간 이름</b>(거실·안방·침실 등)을 클릭해 상세 화면으로 들어가면 가구 배치·이동이 가능합니다.
+        <div id="furnEditNotice" class="p-2 rounded-xl bg-sky-500/15 border border-sky-400/35 text-[11px] text-sky-200 leading-snug">
+          <b>자유 배치 모드:</b> 아래 가구를 클릭해 바로 배치하고, 3D 화면에서 가구를 <b>클릭·드래그</b>해 자유롭게 이동·회전하세요.
         </div>
         <div class="flex items-center justify-between">
           <span class="text-xs font-semibold text-slate-300">클릭하여 공간에 배치</span>
@@ -386,6 +386,9 @@
               <i data-lucide="upload" class="w-3.5 h-3.5"></i>배치 불러오기
             </button>
           </div>
+          <button id="btnShareLink" class="mt-1.5 w-full py-2 px-2.5 rounded-lg text-xs font-semibold bg-emerald-600/25 hover:bg-emerald-600/40 text-emerald-200 border border-emerald-500/40 flex items-center justify-center gap-1.5 transition">
+            <i data-lucide="share-2" class="w-3.5 h-3.5"></i>현재 배치 링크 복사 (공유)
+          </button>
           <input id="fileImportInput" type="file" accept=".json" class="hidden" />
         </div>
 
@@ -435,8 +438,17 @@
       <!-- Projected 2D Room & Dimension Labels Overlay -->
       <div id="labelsLayer" class="absolute inset-0 pointer-events-none overflow-hidden z-10"></div>
 
+      <!-- Quick Room Jump Bar (Floating sleek pills for 1-click room navigation) -->
+      <div id="quickRoomBar" class="absolute top-2.5 left-1/2 -translate-x-1/2 max-w-[94%] glass-panel px-1.5 py-1 rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar shadow-lg z-20 border border-slate-700/70"></div>
+
+      <!-- South-Facing 4Bay Orientation Badge -->
+      <div class="hidden sm:flex absolute top-3 right-3 glass-panel px-2.5 py-1 rounded-full text-[10.5px] font-semibold text-slate-200 items-center gap-1.5 z-20 pointer-events-none border border-slate-700/60">
+        <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+        <span>4Bay 남향 · 84A 확장형</span>
+      </div>
+
       <!-- First-Person Hint Banner -->
-      <div id="fpBanner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 max-w-[94%] glass-panel px-3 py-1.5 rounded-2xl md:rounded-full text-[11px] md:text-xs text-slate-100 flex flex-wrap items-center justify-center gap-2 shadow-lg z-20">
+      <div id="fpBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 max-w-[94%] glass-panel px-3 py-1.5 rounded-2xl md:rounded-full text-[11px] md:text-xs text-slate-100 flex flex-wrap items-center justify-center gap-2 shadow-lg z-20">
         <span class="flex items-center gap-1"><i data-lucide="footprints" class="w-3.5 h-3.5 text-blue-400"></i><b>1인칭</b></span>
         <span class="text-slate-400 hidden sm:inline">WASD/방향키 이동 · 드래그 둘러보기</span>
         <span class="text-slate-400 sm:hidden">우측 화살표 이동 · 드래그 회전</span>
@@ -444,14 +456,14 @@
       </div>
 
       <!-- Focused Room Detail Mode Banner -->
-      <div id="focusRoomBanner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 max-w-[95%] glass-panel px-3.5 py-1.5 rounded-2xl md:rounded-full text-[11px] md:text-xs text-slate-100 flex flex-wrap items-center justify-center gap-2 shadow-xl z-20 border border-sky-400/50">
-        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span><b id="focusRoomTitle">거실 상세 편집</b></span>
-        <span class="text-slate-300 hidden sm:inline">가구 1번 클릭 활성화 → 드래그 이동</span>
+      <div id="focusRoomBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 max-w-[95%] glass-panel px-3.5 py-1.5 rounded-2xl md:rounded-full text-[11px] md:text-xs text-slate-100 flex flex-wrap items-center justify-center gap-2 shadow-xl z-20 border border-sky-400/50">
+        <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-sky-400 animate-pulse"></span><b id="focusRoomTitle">거실 집중 보기</b></span>
+        <button id="btnToggleIsolate" class="px-2 py-0.5 rounded-full bg-slate-700 hover:bg-slate-600 text-sky-200 text-[11px] font-medium border border-sky-400/40">이 공간만 격리</button>
         <button id="btnExitFocusRoom" class="px-2.5 py-0.5 rounded-full bg-blue-600 hover:bg-blue-500 text-white text-[11px] font-semibold">전체 보기</button>
       </div>
 
       <!-- Tape Measure Banner -->
-      <div id="measureBanner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 max-w-[94%] glass-panel px-3 py-1.5 rounded-2xl md:rounded-full text-[11px] md:text-xs text-slate-100 flex flex-wrap items-center justify-center gap-2 shadow-lg z-20 border border-amber-400/40">
+      <div id="measureBanner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 max-w-[94%] glass-panel px-3 py-1.5 rounded-2xl md:rounded-full text-[11px] md:text-xs text-slate-100 flex flex-wrap items-center justify-center gap-2 shadow-lg z-20 border border-amber-400/40">
         <span class="flex items-center gap-1"><i data-lucide="pencil-ruler" class="w-3.5 h-3.5 text-amber-400"></i><b>줄자</b></span>
         <span id="measureStatus" class="text-amber-200 truncate">시작점을 터치하세요</span>
         <button id="btnClearMeasures" class="px-2 py-0.5 rounded bg-slate-700 hover:bg-slate-600 text-slate-200 text-[11px] font-medium">지우기</button>
@@ -512,18 +524,26 @@
           </button>
         </div>
 
-        <!-- Size Adjustment Sliders -->
+        <!-- Size Adjustment Sliders & Direct cm Input -->
         <div class="space-y-1.5 bg-slate-900/60 p-2.5 rounded-xl border border-slate-700/50">
           <div class="flex items-center justify-between text-[11px]">
             <span class="text-slate-400">가로 크기</span>
-            <span id="valScaleX" class="text-slate-200 font-semibold">100%</span>
+            <div class="flex items-center gap-1">
+              <input id="inputWidthCm" type="number" min="20" max="500" step="5" class="w-14 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-right text-slate-100 text-[11px] font-semibold tabular-nums" />
+              <span class="text-slate-400">cm</span>
+              <span id="valScaleX" class="text-[10px] text-slate-500 ml-0.5">100%</span>
+            </div>
           </div>
-          <input id="sliderScaleX" type="range" min="60" max="150" value="100" class="w-full accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+          <input id="sliderScaleX" type="range" min="40" max="200" value="100" class="w-full accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
           <div class="flex items-center justify-between text-[11px] pt-1">
             <span class="text-slate-400">깊이 크기</span>
-            <span id="valScaleZ" class="text-slate-200 font-semibold">100%</span>
+            <div class="flex items-center gap-1">
+              <input id="inputDepthCm" type="number" min="20" max="400" step="5" class="w-14 px-1.5 py-0.5 rounded bg-slate-800 border border-slate-600 text-right text-slate-100 text-[11px] font-semibold tabular-nums" />
+              <span class="text-slate-400">cm</span>
+              <span id="valScaleZ" class="text-[10px] text-slate-500 ml-0.5">100%</span>
+            </div>
           </div>
-          <input id="sliderScaleZ" type="range" min="60" max="150" value="100" class="w-full accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
+          <input id="sliderScaleZ" type="range" min="40" max="200" value="100" class="w-full accent-blue-500 h-1.5 bg-slate-700 rounded-lg cursor-pointer" />
         </div>
 
         <!-- Color Swatches -->
@@ -532,7 +552,7 @@
           <div id="itemColorSwatches" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <p class="text-[10px] text-sky-300 text-center font-medium">활성화됨 · 이 가구를 다시 드래그하여 이동하세요</p>
+        <p class="text-[10px] text-sky-300 text-center font-medium">드래그로 이동 · R키 90° 회전 · Del키 삭제</p>
       </div>
 
       <!-- Toast Notification -->
@@ -870,8 +890,8 @@
     return mesh;
   }
 
-  // Main wood floor zones (강마루)
-  addFloorZone(0.0, 5.40, 3.845, 8.665, mainFloorMat);     // 안방
+  // Main wood floor zones (강마루) — 84A 확장형 (안방 발코니 확장 통합 완료)
+  addFloorZone(0.0, 5.40, 3.845, 9.775, mainFloorMat);     // 안방 (확장형: 기존 발코니1 통합, 3,600×4,200)
   addFloorZone(0.0, 1.91, 1.91, 5.40, mainFloorMat);       // 드레스룸 & 파우더장
   addFloorZone(3.845, 1.15, 8.565, 10.685, mainFloorMat);  // 거실 + 주방/식당 (확장형)
   addFloorZone(7.985, 0.58, 10.89, 3.59, mainFloorMat);    // 알파룸
@@ -879,8 +899,7 @@
   addFloorZone(8.565, 5.40, 12.90, 6.785, mainFloorMat);   // 복도
   addFloorZone(8.565, 6.785, 14.65, 10.685, mainFloorMat); // 침실2 + 침실1 (확장형)
 
-  // Tile zones
-  addFloorZone(0.0, 8.665, 3.845, 9.775, balconyTileMat, -0.02);   // 안방 발코니1
+  // Tile zones (비확장/습식 구역)
   addFloorZone(0.0, 0.58, 1.91, 1.91, balconyTileMat, -0.02);      // 하향식 피난구
   addFloorZone(1.91, 0.58, 3.735, 2.875, balconyTileMat, -0.02);   // 실외기실
   addFloorZone(3.735, 0.58, 5.35, 2.40, balconyTileMat, -0.02);    // 다용도실
@@ -951,17 +970,53 @@
       group.add(topBar);
       fullOnlyMeshes.push(topBar);
 
+      if (op.type === 'door') {
+        // Realistic semi-open interior/entry door leaf with brushed metal handle
+        const isEntry = w > 1.05;
+        const doorLeafMat = isEntry
+          ? new THREE.MeshStandardMaterial({ color: 0x333942, roughness: 0.42, metalness: 0.35 })
+          : new THREE.MeshStandardMaterial({ color: 0xeae7e1, roughness: 0.52, metalness: 0.04 });
+        const handleMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.25, metalness: 0.85 });
+        const leafW = Math.max(0.45, w - frameT * 2);
+        const leafH = opH - frameT;
+        const hingePivot = new THREE.Group();
+        hingePivot.position.set(start + frameT, 0, 0);
+        const swingDir = op.swing || 1;
+        hingePivot.rotation.y = swingDir * (isEntry ? 0.35 : 0.62); // Open ~35 deg for natural spatial depth
+
+        const leaf = new THREE.Mesh(new THREE.BoxGeometry(leafW, leafH, 0.036), doorLeafMat);
+        leaf.position.set(leafW / 2, leafH / 2, 0);
+        leaf.castShadow = true;
+        leaf.receiveShadow = true;
+        hingePivot.add(leaf);
+        wallMeshes.push({ mesh: leaf, origH: leafH, origY: leafH / 2, bottomY: 0 });
+
+        const handleF = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.022, 0.065), handleMat);
+        handleF.position.set(leafW - 0.11, 1.00, 0);
+        hingePivot.add(handleF);
+        fullOnlyMeshes.push(handleF);
+
+        group.add(hingePivot);
+      }
+
       if (op.type === 'window' || op.type === 'slider') {
         const botBar = new THREE.Mesh(new THREE.BoxGeometry(w, frameT, thickness + 0.02), fMat);
         botBar.position.set(start + w / 2, sill + frameT / 2, 0);
         group.add(botBar);
+
+        if (op.type === 'window') {
+          // Interior window sill ledge
+          const sillLedge = new THREE.Mesh(new THREE.BoxGeometry(w + 0.08, 0.032, thickness + 0.08), fMat);
+          sillLedge.position.set(start + w / 2, sill + 0.016, 0);
+          group.add(sillLedge);
+        }
 
         const glass = new THREE.Mesh(new THREE.BoxGeometry(w - frameT * 2, opH - frameT * 2, 0.02), glassMat);
         glass.position.set(start + w / 2, sill + opH / 2, 0);
         group.add(glass);
         wallMeshes.push({ mesh: glass, origH: opH - frameT * 2, origY: sill + opH / 2, bottomY: sill + frameT });
 
-        const divs = w > 2.6 ? 2 : 1;
+        const divs = w > 2.6 ? 2 : (op.type === 'slider' && w > 1.2 ? 2 : 1);
         for (let k = 1; k <= divs; k++) {
           const mul = new THREE.Mesh(new THREE.BoxGeometry(0.04, opH - frameT * 2, 0.05), fMat);
           mul.position.set(start + (w * k) / (divs + 1), sill + opH / 2, 0);
@@ -996,18 +1051,14 @@
     return group;
   }
 
-  // --- EXTERIOR PERIMETER WALLS (29558.jpg + PDF A-202 Exact Layout) ---
+  // --- EXTERIOR PERIMETER WALLS (제일풍경채 검단Ⅳ 84A 확장형 - PDF A-202 기준) ---
   // West Exterior Wall (x = 0.00, z = 0.58..9.775)
   addWall(0.0, 0.58, 0.0, 9.775, { thickness: 0.20, mat: extWallMat });
 
-  // South Facade (4Bay: 안방 at z=9.775, 거실/침실2/침실1 at z=10.685)
+  // South Facade (4Bay 확장형: 안방 at z=9.775 발코니 없음, 거실/침실2/침실1 at z=10.685)
   addWall(0.0, 9.775, 3.845, 9.775, {
-    thickness: 0.18, mat: extWallMat,
-    openings: [{ offset: 0.82, width: 2.22, sill: 0.25, height: 1.95, type: 'window', railing: true }] // 안방 발코니 PW 22X21
-  });
-  addWall(0.0, 8.665, 3.845, 8.665, {
-    thickness: 0.16, mat: wallMat,
-    openings: [{ offset: 0.82, width: 2.22, sill: 0.12, height: 2.05, type: 'slider' }] // 안방 이중창
+    thickness: 0.20, mat: extWallMat,
+    openings: [{ offset: 0.82, width: 2.22, sill: 0.18, height: 2.02, type: 'window', railing: true }] // 안방 확장 남창 PW 22X21
   });
   // Step between 안방(9.775) and 거실(10.685)
   addWall(3.845, 9.775, 3.845, 10.685, { thickness: 0.20, mat: extWallMat });
@@ -1062,11 +1113,11 @@
     openings: [{ offset: 0.82, width: 1.22, sill: 0.90, height: 1.10, type: 'window' }] // 알파룸 북창 PW 12X10
   });
 
-  // --- INTERIOR PARTITION WALLS (Exact 29558.jpg Structure) ---
+  // --- INTERIOR PARTITION WALLS (Exact 84A 확장형 Structure) ---
   // 1. 안방/욕실2/실외기실 | 거실/주방/다용도실 spine (x = 3.845 / 3.735)
-  addWall(3.845, 5.40, 3.845, 8.665, {
+  addWall(3.845, 5.40, 3.845, 9.775, {
     thickness: 0.16,
-    openings: [{ offset: 0.15, width: 0.95, sill: 0, height: 2.12, type: 'door' }] // 안방 문 (상단 좌측 거실 연결)
+    openings: [{ offset: 0.15, width: 0.95, sill: 0, height: 2.12, type: 'door', swing: -1 }] // 안방 문 (상단 좌측 거실 연결)
   });
   addWall(3.735, 0.58, 3.735, 5.40, {
     thickness: 0.14,
@@ -1162,16 +1213,16 @@
   wallMeshes.push({ mesh: bed1Accent, origH: CEIL_H, origY: CEIL_H / 2, bottomY: 0 });
   registerSpatial(bed1Accent, 11.50, 6.90, 11.58, 10.55);
 
-  // 안방 아치 웨인스코팅 포인트 벽 (West wall of 안방, x = 0.12, z = 5.50..8.55)
-  const masterAccent = new THREE.Mesh(new THREE.BoxGeometry(0.025, CEIL_H, 3.05), greigeAccentMat);
-  masterAccent.position.set(px(0.12), CEIL_H / 2, pz(7.02));
+  // 안방 아치 웨인스코팅 포인트 벽 (확장형 West wall of 안방, x = 0.12, z = 5.50..9.65)
+  const masterAccent = new THREE.Mesh(new THREE.BoxGeometry(0.025, CEIL_H, 4.15), greigeAccentMat);
+  masterAccent.position.set(px(0.12), CEIL_H / 2, pz(7.575));
   masterAccent.receiveShadow = true;
   archGroup.add(masterAccent);
   wallMeshes.push({ mesh: masterAccent, origH: CEIL_H, origY: CEIL_H / 2, bottomY: 0 });
-  registerSpatial(masterAccent, 0.08, 5.50, 0.18, 8.55);
+  registerSpatial(masterAccent, 0.08, 5.50, 0.18, 9.65);
 
-  for (let i = 0; i < 3; i++) {
-    const mz = 6.02 + i * 1.00;
+  for (let i = 0; i < 4; i++) {
+    const mz = 6.08 + i * 1.00;
     const ribMat = new THREE.MeshStandardMaterial({ color: 0xa6a39d, roughness: 0.65 });
     const leftPost = new THREE.Mesh(new THREE.BoxGeometry(0.025, 1.55, 0.03), ribMat);
     leftPost.position.set(px(0.14), 0.78, pz(mz - 0.36));
@@ -1188,7 +1239,7 @@
     fullOnlyMeshes.push(arch);
   }
 
-  // --- 9: CEILING & 거실/주방 우물천장 ---
+  // --- 9: CEILING & 거실/주방 우물천장 (입체 단차 + 간접 LED 몰딩) ---
   const ceilMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.9, side: THREE.DoubleSide });
   const mainCeil = new THREE.Mesh(new THREE.PlaneGeometry(14.65, 10.10), ceilMat);
   mainCeil.rotation.x = Math.PI / 2;
@@ -1196,15 +1247,36 @@
   ceilingGroup.add(mainCeil);
 
   const coveLedMat = new THREE.MeshBasicMaterial({ color: 0xffefc9 });
-  const coveFrameLiving = new THREE.Mesh(new THREE.BoxGeometry(3.3, 0.03, 3.2), coveLedMat);
-  coveFrameLiving.position.set(px(6.20), CEIL_H - 0.02, pz(8.45));
-  ceilingGroup.add(coveFrameLiving);
-  ledMeshes.push(coveFrameLiving);
-
-  const coveFrameKitchen = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.03, 2.2), coveLedMat);
-  coveFrameKitchen.position.set(px(6.15), CEIL_H - 0.02, pz(4.45));
-  ceilingGroup.add(coveFrameKitchen);
-  ledMeshes.push(coveFrameKitchen);
+  function addTrayCeiling(cx, cz, w, d) {
+    const soffitMat = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.85 });
+    const border = 0.08;
+    const dropH = 0.12;
+    // 4 perimeter recessed tray walls
+    [
+      [w, dropH, border, cx, CEIL_H - dropH / 2, cz - d / 2],
+      [w, dropH, border, cx, CEIL_H - dropH / 2, cz + d / 2],
+      [border, dropH, d, cx - w / 2, CEIL_H - dropH / 2, cz],
+      [border, dropH, d, cx + w / 2, CEIL_H - dropH / 2, cz]
+    ].forEach(([bw, bh, bd, bx, by, bz]) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(bw, bh, bd), soffitMat);
+      m.position.set(px(bx), by, pz(bz));
+      ceilingGroup.add(m);
+    });
+    // Glowing LED cove strips inside tray perimeter
+    [
+      [w - 0.12, 0.025, 0.03, cx, CEIL_H - 0.04, cz - d / 2 + 0.06],
+      [w - 0.12, 0.025, 0.03, cx, CEIL_H - 0.04, cz + d / 2 - 0.06],
+      [0.03, 0.025, d - 0.12, cx - w / 2 + 0.06, CEIL_H - 0.04, cz],
+      [0.03, 0.025, d - 0.12, cx + w / 2 - 0.06, CEIL_H - 0.04, cz]
+    ].forEach(([lw, lh, ld, lx, ly, lz]) => {
+      const lm = new THREE.Mesh(new THREE.BoxGeometry(lw, lh, ld), coveLedMat);
+      lm.position.set(px(lx), ly, pz(lz));
+      ceilingGroup.add(lm);
+      ledMeshes.push(lm);
+    });
+  }
+  addTrayCeiling(6.20, 8.45, 3.30, 3.20); // 거실 우물천장
+  addTrayCeiling(6.15, 4.45, 2.60, 2.20); // 주방/식당 우물천장
   ceilingGroup.visible = false;
 
   // =========================================================================
@@ -1237,12 +1309,24 @@
   addBox(builtInGroup, 2.54, 0.04, 0.68, 6.66, 0.88, 1.56, counterMat);
   addBox(builtInGroup, 0.78, 0.05, 0.44, 6.55, 0.885, 1.56, steelMat); // Sink bowl
   addBox(builtInGroup, 0.03, 0.28, 0.03, 6.55, 1.04, 1.34, steelMat);  // Faucet
-  // 주방 고급액정TV (under upper cabinet next to sink)
+  // 주방 고급액정TV (under upper cabinet next to sink) + screen glow
   addBox(builtInGroup, 0.28, 0.18, 0.03, 5.78, 1.48, 1.30, darkMetalMat, true);
+  addBox(builtInGroup, 0.24, 0.14, 0.01, 5.78, 1.48, 1.32, new THREE.MeshStandardMaterial({ color: 0x1e3a5f, emissive: 0x0f2a4a, roughness: 0.15 }), true);
+  // Under-cabinet warm kitchen LED bar
+  const kitLed = addBox(builtInGroup, 2.20, 0.02, 0.04, 6.62, 1.52, 1.42, coveLedMat, true);
+  ledMeshes.push(kitLed);
   // East cooktop counter (backing onto 알파룸, x = 7.25..7.90, z = 1.90..4.05)
   addBox(builtInGroup, 0.65, 0.86, 2.15, 7.58, 0.43, 2.98, cabWhiteMat);
   addBox(builtInGroup, 0.68, 0.04, 2.18, 7.58, 0.88, 2.98, counterMat);
   addBox(builtInGroup, 0.50, 0.02, 0.58, 7.58, 0.905, 2.88, new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.15 }));
+  // 3-zone induction burner rings
+  [[7.52, 2.74, 0.09], [7.66, 2.88, 0.11], [7.52, 3.02, 0.08]].forEach(([bx, bz, br]) => {
+    const ring = new THREE.Mesh(new THREE.RingGeometry(br - 0.012, br, 20), new THREE.MeshBasicMaterial({ color: 0x64748b, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(px(bx), 0.918, pz(bz));
+    builtInGroup.add(ring);
+    registerSpatial(ring, bx - br, bz - br, bx + br, bz + br);
+  });
   // South Peninsula Island (z = 3.45..4.20, x = 5.82..7.90)
   addBox(builtInGroup, 2.08, 0.86, 0.74, 6.86, 0.43, 3.82, cabWhiteMat);
   addBox(builtInGroup, 2.12, 0.04, 0.78, 6.86, 0.88, 3.82, counterMat);
@@ -1252,12 +1336,31 @@
   addBox(builtInGroup, 0.42, 0.78, 0.70, 7.68, 1.85, 2.88, steelMat, true); // Chimney hood
   addBox(builtInGroup, 0.34, 0.68, 0.72, 7.73, 1.88, 3.68, cabWhiteMat, true);
 
-  // 냉장고장 + 김치냉장고장 (West side of kitchen, recessed against 욕실2 wall, x = 3.84..4.48, z = 3.00..5.25)
+  // 냉장고장 + 김치냉장고장 (Bespoke 4-door + Kimchi fridge recessed against 욕실2 wall)
+  const fridgeDoorMat = new THREE.MeshStandardMaterial({ color: 0xd8d5cf, roughness: 0.28, metalness: 0.18 });
   addBox(builtInGroup, 0.66, 2.18, 2.18, 4.16, 1.09, 4.14, darkMetalMat);
-  addBox(builtInGroup, 0.68, 2.15, 0.018, 4.16, 1.09, 4.14, new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  addBox(builtInGroup, 0.03, 1.85, 0.96, 4.49, 0.98, 3.60, fridgeDoorMat); // 주 냉장고
+  addBox(builtInGroup, 0.03, 1.85, 0.96, 4.49, 0.98, 4.68, fridgeDoorMat); // 김치냉장고
+  addBox(builtInGroup, 0.04, 0.016, 2.08, 4.50, 1.05, 4.14, darkFrameMat); // 도어 분할선
 
-  // 다용도실 워시타워 (Washer/Dryer)
+  // 다용도실 워시타워 (Washer/Dryer with front-load circular doors)
   addBox(builtInGroup, 0.70, 1.85, 0.72, 4.25, 0.925, 1.15, darkMetalMat);
+  [0.52, 1.32].forEach((dy) => {
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.04, 24), smokedMirrorMat);
+    drum.rotation.x = Math.PI / 2;
+    drum.position.set(px(4.25), dy, pz(1.52));
+    builtInGroup.add(drum);
+    registerSpatial(drum, 3.9, 1.2, 4.6, 1.6);
+  });
+
+  // 실외기실 에어컨 실외기 + 하향식 피난구 바닥 해치
+  addBox(builtInGroup, 0.92, 0.85, 0.42, 2.82, 0.43, 1.08, new THREE.MeshStandardMaterial({ color: 0xd1d5db, roughness: 0.55 }));
+  const acFan = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.03, 20), darkMetalMat);
+  acFan.rotation.x = Math.PI / 2;
+  acFan.position.set(px(2.68), 0.48, pz(1.30));
+  builtInGroup.add(acFan);
+  registerSpatial(acFan, 2.3, 0.8, 3.3, 1.4);
+  addBox(builtInGroup, 0.72, 0.025, 0.72, 0.96, 0.005, 1.22, steelMat); // 하향식 피난구 해치
 
   // --- 주방 팬트리1 (2) & 현관 팬트리 시스템 선반 ---
   // 주방 팬트리1 (x = 8.95..10.10, z = 3.59..5.40): dark luxury system shelves
@@ -1271,13 +1374,16 @@
     addBox(builtInGroup, 0.32, 0.035, 1.05, 10.34, 0.48 + s * 0.44, 4.55, shelfWoodMat);
   }
 
-  // 현관 신발장 (East wall of 현관, backing onto 욕실1)
-  addBox(builtInGroup, 0.40, 2.22, 1.55, 12.62, 1.11, 4.50, cabWhiteMat);
+  // 현관 신발장 (East wall of 현관, backing onto 욕실1) + 하부 간접조명
+  addBox(builtInGroup, 0.40, 2.08, 1.55, 12.62, 1.18, 4.50, cabWhiteMat);
+  const entryLed = addBox(builtInGroup, 0.04, 0.02, 1.48, 12.44, 0.13, 4.50, coveLedMat);
+  ledMeshes.push(entryLed);
 
   // --- 욕실1 (공용욕실, East side, x = 12.90..14.65, z = 4.26..6.785) ---
   addBox(builtInGroup, 1.46, 0.48, 0.74, 13.78, 0.22, 4.75, ceramicMat); // Bathtub
   addBox(builtInGroup, 1.28, 0.06, 0.56, 13.78, 0.44, 4.75, new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.2 }));
   addBox(builtInGroup, 0.48, 0.16, 0.54, 14.28, 0.78, 5.58, ceramicMat); // Sink
+  addBox(builtInGroup, 0.03, 0.16, 0.03, 14.44, 0.94, 5.58, steelMat);   // Sink faucet
   addBox(builtInGroup, 0.56, 0.38, 0.38, 14.22, 0.18, 6.22, ceramicMat); // Toilet
   addBox(builtInGroup, 0.20, 0.42, 0.38, 14.42, 0.55, 6.22, ceramicMat);
   addBox(builtInGroup, 0.16, 0.04, 1.45, 14.45, 0.95, 5.88, darkFrameMat);
@@ -1285,9 +1391,12 @@
 
   // --- 욕실2 (부부욕실 + 비데, x = 1.91..3.735, z = 2.875..5.40) ---
   addBox(builtInGroup, 1.55, 2.00, 0.03, 2.82, 0.98, 3.88, glassMat);    // Shower glass
+  addBox(builtInGroup, 0.05, 1.35, 0.05, 2.82, 1.35, 3.05, steelMat, true); // Shower column
   addBox(builtInGroup, 0.46, 0.16, 0.52, 3.38, 0.78, 4.35, ceramicMat);  // Sink
+  addBox(builtInGroup, 0.03, 0.16, 0.03, 3.55, 0.94, 4.35, steelMat);    // Sink faucet
   addBox(builtInGroup, 0.55, 0.38, 0.38, 3.32, 0.18, 4.98, ceramicMat);  // Toilet + Bidet
   addBox(builtInGroup, 0.20, 0.42, 0.38, 3.54, 0.55, 4.98, ceramicMat);
+  addBox(builtInGroup, 0.08, 0.04, 0.18, 3.22, 0.40, 4.74, darkMetalMat);// 비데 조작부
   addBox(builtInGroup, 0.16, 0.04, 1.35, 3.56, 0.95, 4.62, darkFrameMat);
   addBox(builtInGroup, 0.16, 0.82, 1.35, 3.56, 1.55, 4.62, smokedMirrorMat, true);
 
@@ -1295,19 +1404,27 @@
   addBox(builtInGroup, 0.48, 0.74, 0.95, 0.36, 0.37, 4.78, cabWhiteMat);  // 파우더장
   addBox(builtInGroup, 0.50, 0.03, 0.97, 0.36, 0.75, 4.78, counterMat);
   addBox(builtInGroup, 0.04, 1.15, 0.82, 0.14, 1.42, 4.78, smokedMirrorMat, true);
-  // 드레스룸 시스템 선반/행거 (West & East walls)
+  // 파우더 스툴
+  const stool = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.44, 18), new THREE.MeshStandardMaterial({ color: 0xd6cfc2, roughness: 0.75 }));
+  stool.position.set(px(0.86), 0.22, pz(4.78));
+  stool.castShadow = true;
+  builtInGroup.add(stool);
+  registerSpatial(stool, 0.65, 4.55, 1.08, 5.02);
+  // 드레스룸 시스템 선반/행거 (West & East walls + 옷걸이 봉)
   addBox(builtInGroup, 0.42, 2.15, 2.15, 0.33, 1.075, 3.12, shelfWoodMat);
   addBox(builtInGroup, 0.42, 2.15, 2.35, 1.60, 1.075, 3.22, shelfWoodMat);
+  addBox(builtInGroup, 0.025, 0.025, 2.05, 0.46, 1.72, 3.12, steelMat, true);
+  addBox(builtInGroup, 0.025, 0.025, 2.25, 1.46, 1.72, 3.22, steelMat, true);
 
-  // Exterior balcony planters
+  // Exterior planters (strictly OUTSIDE south exterior walls — never inside expanded 안방!)
   const plantLeafMat = new THREE.MeshStandardMaterial({ color: 0x3f6f46, roughness: 0.75 });
   const potMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 });
-  [1.9, 6.2, 10.0, 13.0].forEach((bx) => {
-    const bz = bx < 3.9 ? 9.45 : 11.05;
+  [[1.9, 10.18], [6.2, 11.08], [10.0, 11.08], [13.0, 11.08]].forEach(([bx, bz]) => {
     addBox(builtInGroup, 0.36, 0.42, 0.36, bx, 0.21, bz, potMat);
     const bush = new THREE.Mesh(new THREE.DodecahedronGeometry(0.32, 1), plantLeafMat);
     bush.position.set(px(bx), 0.72, pz(bz));
     builtInGroup.add(bush);
+    registerSpatial(bush, bx - 0.35, bz - 0.35, bx + 0.35, bz + 0.35);
   });
 
   // =========================================================================
@@ -1319,18 +1436,25 @@
     { type: 'coffee_table', name: '유리 커피테이블', cat: 'living', w: 1.25, d: 0.72, h: 0.36, color: '#2b303a', icon: 'circle' },
     { type: 'tv_console', name: '플로팅 TV 거실장', cat: 'living', w: 2.40, d: 0.42, h: 0.34, color: '#33363d', icon: 'tv' },
     { type: 'tv_wall', name: '75인치 벽걸이 TV', cat: 'living', w: 1.68, d: 0.08, h: 0.96, color: '#111827', icon: 'monitor' },
+    { type: 'piano', name: '디지털 피아노', cat: 'living', w: 1.38, d: 0.44, h: 0.84, color: '#272a30', icon: 'music' },
     { type: 'bed_king', name: '킹 호텔형 침대', cat: 'bedroom', w: 1.85, d: 2.15, h: 1.05, color: '#4d5159', icon: 'bed-double' },
-    { type: 'bed_single', name: '싱글 침대', cat: 'bedroom', w: 1.15, d: 2.05, h: 0.95, color: '#284d85', icon: 'bed-single' },
+    { type: 'bed_queen', name: '퀸 침대 (160×210)', cat: 'bedroom', w: 1.60, d: 2.10, h: 1.00, color: '#787d85', icon: 'bed-double' },
+    { type: 'bed_single', name: '슈퍼싱글 침대', cat: 'bedroom', w: 1.15, d: 2.05, h: 0.95, color: '#284d85', icon: 'bed-single' },
     { type: 'nightstand', name: '협탁 & 램프', cat: 'bedroom', w: 0.55, d: 0.42, h: 0.52, color: '#272a30', icon: 'lamp' },
     { type: 'wardrobe', name: '붙박이장/옷장', cat: 'bedroom', w: 1.60, d: 0.60, h: 2.12, color: '#ece9e2', icon: 'door-closed' },
+    { type: 'dresser', name: '수납장 / 서랍장', cat: 'bedroom', w: 1.20, d: 0.45, h: 0.82, color: '#ece9e2', icon: 'archive' },
+    { type: 'styler', name: '스타일러/의류관리기', cat: 'bedroom', w: 0.60, d: 0.62, h: 1.96, color: '#3b424c', icon: 'shirt' },
     { type: 'dining_set', name: '6인 마블 식탁세트', cat: 'dining', w: 1.75, d: 0.88, h: 0.75, color: '#f3f2ee', icon: 'utensils' },
+    { type: 'dining_4', name: '4인 식탁세트', cat: 'dining', w: 1.40, d: 0.80, h: 0.75, color: '#d6cfc2', icon: 'utensils' },
     { type: 'desk', name: '책상 & 의자', cat: 'study', w: 1.40, d: 0.65, h: 0.75, color: '#f1f0ec', icon: 'laptop' },
     { type: 'lounge_chair', name: '디자인 라운지체어', cat: 'study', w: 0.78, d: 0.76, h: 0.76, color: '#1d4ed8', icon: 'armchair' },
     { type: 'bookshelf', name: '시스템 책장', cat: 'study', w: 1.35, d: 0.36, h: 1.92, color: '#e2e5ea', icon: 'library' },
+    { type: 'air_purifier', name: '공기청정기', cat: 'decor', w: 0.38, d: 0.38, h: 0.82, color: '#f3f2ee', icon: 'wind' },
     { type: 'rug_rect', name: '직사각 러그', cat: 'decor', w: 2.40, d: 1.75, h: 0.02, color: '#787d85', icon: 'square' },
     { type: 'rug_round', name: '원형 포인트 러그', cat: 'decor', w: 1.50, d: 1.50, h: 0.02, color: '#1e40af', icon: 'disc' },
     { type: 'floor_lamp', name: '플로어 스탠드', cat: 'decor', w: 0.38, d: 0.38, h: 1.62, color: '#fbbf24', icon: 'lamp-floor' },
-    { type: 'plant', name: '대형 실내 화분', cat: 'decor', w: 0.48, d: 0.48, h: 1.25, color: '#3f7048', icon: 'flower-2' }
+    { type: 'plant', name: '대형 실내 화분', cat: 'decor', w: 0.48, d: 0.48, h: 1.25, color: '#3f7048', icon: 'flower-2' },
+    { type: 'custom_box', name: '직접크기 가구(박스)', cat: 'decor', w: 1.00, d: 0.60, h: 0.80, color: '#9a7b56', icon: 'box' }
   ];
 
   const ITEM_COLORS = [
@@ -1398,7 +1522,7 @@
     } else if (type === 'tv_wall') {
       part(w, h, d, 0, 1.38, 0, mainMat);
       part(w - 0.06, h - 0.06, 0.02, 0, 1.38, d / 2 + 0.005, new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.15, metalness: 0.4 }));
-    } else if (type === 'bed_king' || type === 'bed_single') {
+    } else if (type === 'bed_king' || type === 'bed_queen' || type === 'bed_single') {
       // Upholstered frame + under-bed LED
       part(w, 0.24, d, 0, 0.16, 0, mainMat);
       const led = new THREE.Mesh(new THREE.BoxGeometry(w - 0.1, 0.02, d - 0.1), new THREE.MeshBasicMaterial({ color: 0xffd996 }));
@@ -1411,11 +1535,12 @@
       part(w - 0.08, 0.22, d - 0.16, 0, 0.39, 0.04, lightMat);
       part(w - 0.05, 0.23, d * 0.38, 0, 0.40, d * 0.24, accentMat);
       // Pillows
-      if (type === 'bed_king') {
-        part(0.62, 0.16, 0.38, -0.40, 0.56, -d / 2 + 0.34, lightMat);
-        part(0.62, 0.16, 0.38, 0.40, 0.56, -d / 2 + 0.34, lightMat);
-        part(0.36, 0.22, 0.18, -0.32, 0.60, -d / 2 + 0.56, accentMat);
-        part(0.36, 0.22, 0.18, 0.32, 0.60, -d / 2 + 0.56, accentMat);
+      if (type === 'bed_king' || type === 'bed_queen') {
+        const pxOff = type === 'bed_king' ? 0.40 : 0.34;
+        part(0.58, 0.16, 0.38, -pxOff, 0.56, -d / 2 + 0.34, lightMat);
+        part(0.58, 0.16, 0.38, pxOff, 0.56, -d / 2 + 0.34, lightMat);
+        part(0.34, 0.22, 0.18, -pxOff * 0.8, 0.60, -d / 2 + 0.56, accentMat);
+        part(0.34, 0.22, 0.18, pxOff * 0.8, 0.60, -d / 2 + 0.56, accentMat);
       } else {
         part(0.64, 0.16, 0.38, 0, 0.56, -d / 2 + 0.34, lightMat);
         part(0.34, 0.20, 0.16, 0.15, 0.59, -d / 2 + 0.55, accentMat);
@@ -1435,14 +1560,45 @@
       for (let i = 1; i < doors; i++) {
         part(0.012, h - 0.04, 0.015, -w / 2 + (w * i) / doors, h / 2, d / 2 + 0.005, darkMat);
       }
-    } else if (type === 'dining_set') {
-      // Marble top + dark legs
+    } else if (type === 'dresser') {
+      part(w, h, d, 0, h / 2, 0, mainMat);
+      for (let r = 0; r < 3; r++) {
+        part(w - 0.06, 0.015, 0.015, 0, 0.22 + r * 0.24, d / 2 + 0.005, darkMat);
+        part(0.16, 0.018, 0.025, 0, 0.14 + r * 0.24, d / 2 + 0.012, goldMat);
+      }
+    } else if (type === 'styler') {
+      part(w, h, d, 0, h / 2, 0, mainMat);
+      part(w - 0.04, h - 0.06, 0.02, 0, h / 2, d / 2 + 0.006, smokedMirrorMat);
+      part(0.02, 0.45, 0.03, w / 2 - 0.06, 1.05, d / 2 + 0.02, goldMat);
+    } else if (type === 'piano') {
+      part(w, 0.16, d, 0, 0.72, 0, mainMat);
+      part(w - 0.12, 0.03, 0.14, 0, 0.78, d / 2 - 0.09, lightMat);
+      part(0.05, 0.68, d - 0.06, -w / 2 + 0.04, 0.34, 0, mainMat);
+      part(0.05, 0.68, d - 0.06, w / 2 - 0.04, 0.34, 0, mainMat);
+      part(0.58, 0.08, 0.32, 0, 0.46, d / 2 + 0.28, darkMat);
+      part(0.04, 0.44, 0.04, -0.24, 0.22, d / 2 + 0.28, darkMat);
+      part(0.04, 0.44, 0.04, 0.24, 0.22, d / 2 + 0.28, darkMat);
+    } else if (type === 'air_purifier') {
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(w / 2, w / 2, h, 24), mainMat);
+      body.position.set(0, h / 2, 0);
+      body.castShadow = true;
+      g.add(body);
+      const topVent = new THREE.Mesh(new THREE.CylinderGeometry(w / 2 - 0.02, w / 2 - 0.02, 0.02, 24), darkMat);
+      topVent.position.set(0, h + 0.005, 0);
+      g.add(topVent);
+    } else if (type === 'custom_box') {
+      part(w, h, d, 0, h / 2, 0, mainMat);
+      const edges = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(w + 0.004, h + 0.004, d + 0.004)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.45 }));
+      edges.position.set(0, h / 2, 0);
+      g.add(edges);
+    } else if (type === 'dining_set' || type === 'dining_4') {
+      // Marble/Wood top + dark legs
       part(w, 0.04, d, 0, h - 0.02, 0, mainMat);
       [[-w / 2 + 0.08, -d / 2 + 0.08], [w / 2 - 0.08, -d / 2 + 0.08], [-w / 2 + 0.08, d / 2 - 0.08], [w / 2 - 0.08, d / 2 - 0.08]].forEach(([lx, lz]) => {
         part(0.05, h - 0.04, 0.05, lx, (h - 0.04) / 2, lz, darkMat);
       });
-      // 4 Chairs tucked neatly
-      [-0.44, 0.44].forEach((cx) => {
+      const chairXs = type === 'dining_4' ? [-0.34, 0.34] : [-0.46, 0.46];
+      chairXs.forEach((cx) => {
         [-d / 2 - 0.18, d / 2 + 0.18].forEach((cz) => {
           const dir = cz > 0 ? 1 : -1;
           part(0.44, 0.05, 0.42, cx, 0.44, cz, darkMat);
@@ -1596,11 +1752,13 @@
     { type: 'floor_lamp', name: '거실 코너 스탠드', x: 4.30, z: 10.22, rot: 0, color: '#fbbf24' },
     // 주방/식당 (Dining: South of peninsula island)
     { type: 'dining_set', name: '화이트 마블 6인 식탁', x: 6.35, z: 5.35, rot: 0, color: '#f3f2ee' },
-    // 안방 (Master Bedroom: x = 0..3.845, Arched Wainscoting on West wall x = 0.12)
-    { type: 'rug_rect', name: '안방 베드 러그', x: 1.95, z: 7.15, rot: 0, scaleX: 0.9, scaleZ: 0.95, color: '#a8adb5' },
-    { type: 'bed_king', name: '안방 호텔형 킹 침대', x: 1.25, z: 7.05, rot: 90, color: '#4d5159' },
-    { type: 'nightstand', name: '안방 좌측 협탁', x: 0.48, z: 5.75, rot: 90, color: '#272a30' },
-    { type: 'nightstand', name: '안방 우측 협탁', x: 0.48, z: 8.28, rot: 90, color: '#272a30' },
+    // 안방 (확장형 Master Bedroom: x = 0..3.845, z = 5.40..9.775, 발코니 확장 통합)
+    { type: 'rug_rect', name: '안방 베드 러그', x: 1.95, z: 7.30, rot: 0, scaleX: 0.95, scaleZ: 1.05, color: '#a8adb5' },
+    { type: 'bed_king', name: '안방 호텔형 킹 침대', x: 1.25, z: 7.25, rot: 90, color: '#4d5159' },
+    { type: 'nightstand', name: '안방 좌측 협탁', x: 0.48, z: 5.92, rot: 90, color: '#272a30' },
+    { type: 'nightstand', name: '안방 우측 협탁', x: 0.48, z: 8.58, rot: 90, color: '#272a30' },
+    { type: 'lounge_chair', name: '안방 창가 라운지체어', x: 2.95, z: 9.05, rot: -145, scaleX: 0.92, scaleZ: 0.92, color: '#d6cfc2' },
+    { type: 'floor_lamp', name: '안방 창가 스탠드', x: 0.55, z: 9.32, rot: 0, color: '#fbbf24' },
     // 침실2 (Bedroom 2: x = 8.565..11.445)
     { type: 'bed_single', name: '침실2 네이비 싱글침대', x: 9.35, z: 9.35, rot: 180, color: '#2c3e5e' },
     { type: 'desk', name: '침실2 스터디 책상', x: 10.95, z: 8.45, rot: -90, scaleX: 0.95, color: '#d6d8dc' },
@@ -1649,10 +1807,14 @@
     panel.classList.remove('hidden');
     document.getElementById('selName').textContent = item.name;
     updateSelectedDimsText();
+    const wCm = Math.round(item.baseW * item.scaleX * 100);
+    const dCm = Math.round(item.baseD * item.scaleZ * 100);
     document.getElementById('sliderScaleX').value = Math.round(item.scaleX * 100);
     document.getElementById('valScaleX').textContent = `${Math.round(item.scaleX * 100)}%`;
+    document.getElementById('inputWidthCm').value = wCm;
     document.getElementById('sliderScaleZ').value = Math.round(item.scaleZ * 100);
     document.getElementById('valScaleZ').textContent = `${Math.round(item.scaleZ * 100)}%`;
+    document.getElementById('inputDepthCm').value = dCm;
     renderItemColorSwatches(item.color);
     updateSelectionRing();
   }
@@ -1663,6 +1825,10 @@
     const dCm = Math.round(selectedItem.baseD * selectedItem.scaleZ * 100);
     const hCm = Math.round(selectedItem.baseH * 100);
     document.getElementById('selDims').textContent = `${wCm} × ${dCm} × ${hCm} cm · 회전 ${((selectedItem.rot % 360) + 360) % 360}°`;
+    const iw = document.getElementById('inputWidthCm');
+    const id = document.getElementById('inputDepthCm');
+    if (document.activeElement !== iw) iw.value = wCm;
+    if (document.activeElement !== id) id.value = dCm;
   }
 
   // =========================================================================
@@ -1718,14 +1884,15 @@
   }
 
   const ROOM_PRESETS = [
-    { id: 'overview', name: '전체 조감', pos: [0.0, 0.5, 0.4], r: 15.8, th: 0.28, ph: 0.92 },
-    { id: 'living', name: '거실 & 아트월', pos: [px(6.2), 0.9, pz(8.4)], r: 4.8, th: -0.45, ph: 1.24 },
-    { id: 'kitchen', name: '주방·팬트리', pos: [px(6.6), 0.9, pz(3.6)], r: 4.8, th: 0.25, ph: 1.20 },
-    { id: 'master', name: '안방 & 발코니', pos: [px(1.9), 0.85, pz(7.1)], r: 4.4, th: 0.65, ph: 1.22 },
-    { id: 'bed1', name: '침실1 (블루)', pos: [px(13.0), 0.85, pz(8.8)], r: 4.2, th: -0.45, ph: 1.20 },
-    { id: 'bed2', name: '침실2', pos: [px(10.0), 0.85, pz(8.8)], r: 4.2, th: -0.30, ph: 1.20 },
-    { id: 'alpha', name: '알파룸', pos: [px(9.4), 0.85, pz(2.1)], r: 3.8, th: -0.35, ph: 1.18 },
-    { id: 'dress', name: '드레스룸·욕실2', pos: [px(1.8), 0.9, pz(3.8)], r: 4.2, th: -0.45, ph: 1.12 }
+    { id: 'overview', name: '전체 조감', short: '전체', pos: [0.0, 0.5, 0.4], r: 15.8, th: 0.28, ph: 0.92 },
+    { id: 'living', name: '거실 & 아트월', short: '거실', pos: [px(6.2), 0.9, pz(8.4)], r: 4.8, th: -0.45, ph: 1.24 },
+    { id: 'kitchen', name: '주방·팬트리', short: '주방', pos: [px(6.6), 0.9, pz(3.6)], r: 4.8, th: 0.25, ph: 1.20 },
+    { id: 'master', name: '안방 (확장)', short: '안방', pos: [px(1.9), 0.85, pz(7.55)], r: 4.8, th: 0.65, ph: 1.20 },
+    { id: 'bed1', name: '침실1 (블루)', short: '침실1', pos: [px(13.0), 0.85, pz(8.8)], r: 4.2, th: -0.45, ph: 1.20 },
+    { id: 'bed2', name: '침실2', short: '침실2', pos: [px(10.0), 0.85, pz(8.8)], r: 4.2, th: -0.30, ph: 1.20 },
+    { id: 'alpha', name: '알파룸', short: '알파룸', pos: [px(9.4), 0.85, pz(2.1)], r: 3.8, th: -0.35, ph: 1.18 },
+    { id: 'dress', name: '드레스룸·욕실2', short: '드레스룸', pos: [px(1.8), 0.9, pz(3.8)], r: 4.2, th: -0.45, ph: 1.12 },
+    { id: 'entry', name: '현관·욕실1', short: '현관', pos: [px(12.2), 0.9, pz(5.1)], r: 4.2, th: -0.35, ph: 1.15 }
   ];
 
   function applyViewMode(mode) {
@@ -1847,31 +2014,22 @@
     }
 
     // Left click / 1-finger touch:
-    // Only allow selecting/moving furniture inside Representative Room Detail Mode (focusedRoomId !== null),
-    // and require 1st click to activate before dragging!
+    // Seamless 1-step furniture selection & dragging in ANY view mode!
     if (e.button === 0 && !e.shiftKey) {
-      if (focusedRoomId && furnitureVisible) {
+      if (furnitureVisible) {
         const hitItem = pickFurniture(e.clientX, e.clientY);
         if (hitItem && hitItem.mesh.visible) {
-          if (selectedItem && selectedItem.id === hitItem.id) {
-            // Already activated -> drag smoothly!
-            draggingItem = hitItem;
-            pointerState = 'dragItem';
-            canvas.classList.add('dragging-item');
-            getPointerNDC(e.clientX, e.clientY);
-            raycaster.setFromCamera(mouse, camera);
-            if (raycaster.ray.intersectPlane(floorPlane, dragIntersect)) {
-              const signX = isMirrored ? -1 : 1;
-              dragOffset.set(hitItem.mesh.position.x - dragIntersect.x * signX, 0, hitItem.mesh.position.z - dragIntersect.z);
-            }
-            return;
-          } else {
-            // First click -> activate only (do not move yet!)
-            selectFurniture(hitItem);
-            pointerState = 'activateOnly';
-            showToast(`'${hitItem.name}' 활성화됨 · 이제 드래그해 이동하세요`);
-            return;
+          selectFurniture(hitItem);
+          draggingItem = hitItem;
+          pointerState = 'dragItem';
+          canvas.classList.add('dragging-item');
+          getPointerNDC(e.clientX, e.clientY);
+          raycaster.setFromCamera(mouse, camera);
+          if (raycaster.ray.intersectPlane(floorPlane, dragIntersect)) {
+            const signX = isMirrored ? -1 : 1;
+            dragOffset.set(hitItem.mesh.position.x - dragIntersect.x * signX, 0, hitItem.mesh.position.z - dragIntersect.z);
           }
+          return;
         }
       }
       pointerState = 'orbit';
@@ -1916,14 +2074,18 @@
     lastY = e.clientY;
 
     if (pointerState === 'dragItem' && draggingItem) {
+      // Only start translating after moving > 4px so quick clicks select without accidental jitter
+      if (Math.hypot(e.clientX - downX, e.clientY - downY) < 4) return;
       getPointerNDC(e.clientX, e.clientY);
       raycaster.setFromCamera(mouse, camera);
       if (raycaster.ray.intersectPlane(floorPlane, dragIntersect)) {
         const signX = isMirrored ? -1 : 1;
         let wx = dragIntersect.x * signX + dragOffset.x;
         let wz = dragIntersect.z + dragOffset.z;
-        // Clamp within apartment footprint
-        const rb = focusedRoomId && ROOM_BOUNDS[focusedRoomId] ? ROOM_BOUNDS[focusedRoomId] : [0.2, 0.75, 14.45, 10.5];
+        // Clamp within isolated room or full apartment footprint
+        const rb = (focusedRoomId && isolateFocusedRoom && ROOM_BOUNDS[focusedRoomId])
+          ? ROOM_BOUNDS[focusedRoomId]
+          : [0.15, 0.70, 14.50, 10.55];
         wx = Math.max(px(rb[0] + 0.15), Math.min(px(rb[2] - 0.15), wx));
         wz = Math.max(pz(rb[1] + 0.15), Math.min(pz(rb[3] - 0.15), wz));
         if (snapEnabled) {
@@ -1992,6 +2154,9 @@
       selectFurniture(null);
     }
     if (activePointers.size === 0) {
+      if (pointerState === 'dragItem' && draggingItem && moved >= 4) {
+        saveLayoutToStorage();
+      }
       pointerState = 'idle';
       draggingItem = null;
       canvas.classList.remove('dragging-item', 'orbiting');
@@ -2083,11 +2248,10 @@
   addCadDimLine(dimOverallGroup, 4.525, -0.05, 7.985, -0.05, overallLineMat, 0.13);
   addCadDimLine(dimOverallGroup, 7.985, -0.05, 10.89, -0.05, overallLineMat, 0.13);
 
-  // West total 10,685 (피난구 / 드레스룸 / 안방 / 발코니1)
+  // West total 10,685 (피난구 / 드레스룸 / 안방 확장 통합 4,375)
   addCadDimLine(dimOverallGroup, -1.22, 0.58, -1.22, 10.685, totalLineMat, 0.22);
   addCadDimLine(dimOverallGroup, -0.55, 1.91, -0.55, 5.40, overallLineMat, 0.13);
-  addCadDimLine(dimOverallGroup, -0.55, 5.40, -0.55, 8.665, overallLineMat, 0.13);
-  addCadDimLine(dimOverallGroup, -0.55, 8.665, -0.55, 9.775, overallLineMat, 0.13);
+  addCadDimLine(dimOverallGroup, -0.55, 5.40, -0.55, 9.775, overallLineMat, 0.13);
 
   // East total 7,095 (욕실1 / 침실1 확장)
   addCadDimLine(dimOverallGroup, 15.82, 3.59, 15.82, 10.685, totalLineMat, 0.22);
@@ -2099,8 +2263,8 @@
   addCadDimLine(dimDetailGroup, 8.28, 1.35, 8.28, 10.52, detailLineMat, 0.11, 0.03); // LDK 통합 깊이 8,650
   addCadDimLine(dimDetailGroup, 5.42, 2.05, 7.90, 2.05, detailLineMat, 0.10, 0.03);  // 주방 싱크 3,150
   addCadDimLine(dimDetailGroup, 5.82, 4.35, 7.90, 4.35, detailLineMat, 0.10, 0.03);  // 아일랜드 2,040
-  addCadDimLine(dimDetailGroup, 0.14, 8.45, 3.74, 8.45, detailLineMat, 0.11, 0.03);  // 안방폭 3,600
-  addCadDimLine(dimDetailGroup, 3.62, 5.50, 3.62, 8.56, detailLineMat, 0.11, 0.03);  // 안방깊이 3,265
+  addCadDimLine(dimDetailGroup, 0.14, 9.48, 3.74, 9.48, detailLineMat, 0.11, 0.03);  // 안방폭 3,600
+  addCadDimLine(dimDetailGroup, 3.62, 5.50, 3.62, 9.65, detailLineMat, 0.11, 0.03);  // 안방깊이 4,200 (확장)
   addCadDimLine(dimDetailGroup, 8.68, 10.35, 11.34, 10.35, detailLineMat, 0.11, 0.03);// 침실2폭 2,700
   addCadDimLine(dimDetailGroup, 11.56, 10.35, 14.54, 10.35, detailLineMat, 0.11, 0.03);// 침실1폭 3,000
   addCadDimLine(dimDetailGroup, 14.38, 6.90, 14.38, 10.55, detailLineMat, 0.11, 0.03);// 침실1깊이 3,700
@@ -2110,10 +2274,10 @@
 
   // Clean, non-cluttered Architectural Blueprint Labels (Essential overall + room clear sizes only)
   const LABELS_DATA = [
-    // Clickable Representative Rooms (click to isolate & edit furniture inside!)
+    // Clickable Representative Rooms (click to zoom & edit furniture inside!)
     { kind: 'room', group: 'room', focusId: 'living', text: '거실', sub: '4,500×4,680', x: 6.20, y: 0.22, z: 8.55 },
     { kind: 'room', group: 'room', focusId: 'kitchen', text: '주방/식당', sub: '3,200×3,900', x: 6.45, y: 0.22, z: 3.35 },
-    { kind: 'room', group: 'room', focusId: 'master', text: '안방', sub: '3,600×3,265', x: 1.92, y: 0.22, z: 7.00 },
+    { kind: 'room', group: 'room', focusId: 'master', text: '안방(확장)', sub: '3,600×4,200', x: 1.92, y: 0.22, z: 7.55 },
     { kind: 'room', group: 'room', focusId: 'bed2', text: '침실2', sub: '2,700×3,700', x: 10.00, y: 0.22, z: 8.70 },
     { kind: 'room', group: 'room', focusId: 'bed1', text: '침실1', sub: '3,000×3,700', x: 13.05, y: 0.22, z: 8.70 },
     { kind: 'room', group: 'room', focusId: 'alpha', text: '알파룸', sub: '2,600×2,850', x: 9.45, y: 0.22, z: 2.05 },
@@ -2125,7 +2289,8 @@
     { kind: 'room', group: 'detail', text: '욕실1', sub: '1,500×2,300', x: 13.78, y: 0.22, z: 5.52 },
     { kind: 'room', group: 'detail', text: '욕실2', sub: '1,600×2,300', x: 2.82, y: 0.22, z: 4.15 },
     { kind: 'room', group: 'detail', text: '다용도실', sub: '1,620×1,820', x: 4.55, y: 0.22, z: 1.50 },
-    { kind: 'room', group: 'detail', text: '발코니1', sub: '3,600×1,110', x: 1.92, y: 0.22, z: 9.22 },
+    { kind: 'room', group: 'detail', text: '실외기실', sub: '1,600×2,100', x: 2.82, y: 0.22, z: 1.70 },
+    { kind: 'room', group: 'detail', text: '피난구', sub: '1,700×1,330', x: 0.96, y: 0.22, z: 1.25 },
 
     // Clean Overall Exterior Perimeter Dimensions (PDF A-202, zero clutter)
     { kind: 'total', group: 'overall', text: '전체 폭 14,650 mm', x: 7.32, y: 0.06, z: 11.98 },
@@ -2156,20 +2321,20 @@
     return { el, pos: new THREE.Vector3(px(d.x), d.y, pz(d.z)), group: d.group, focusId: d.focusId || null };
   });
 
-  // Room-by-Room Detailed Measurement Reference Data (PDF Grounded)
+  // Room-by-Room Detailed Measurement Reference Data (PDF A-202 84A 확장형)
   const ROOM_DIM_SPECS = [
-    { name: '거실 (확장)', size: '4,500 × 4,680', note: '남창 3,520×2,100 · 천장고 2,300', preset: 'living' },
-    { name: '주방 / 식당', size: '3,200 × 3,900', note: '싱크 3,150 · 아일랜드 2,040×750', preset: 'kitchen' },
-    { name: '안방', size: '3,600 × 3,265', note: '창호 2,220×2,100 · 발코니 1,110', preset: 'master' },
+    { name: '거실 (확장)', size: '4,500 × 4,680', note: '남창 3,520×2,100 · 우물천장 · 아트월', preset: 'living' },
+    { name: '주방 / 식당', size: '3,200 × 3,900', note: 'ㄷ자 주방 · 아일랜드 2,040×750 · 냉장고장', preset: 'kitchen' },
+    { name: '안방 (발코니 확장)', size: '3,600 × 4,200', note: '발코니 통합 확장 · 남창 2,220×2,100', preset: 'master' },
     { name: '침실 1 (확장)', size: '3,000 × 3,700', note: '창호 1,820×2,100 · 문 900', preset: 'bed1' },
     { name: '침실 2 (확장)', size: '2,700 × 3,700', note: '창호 1,820×2,100 · 문 900', preset: 'bed2' },
     { name: '알파룸', size: '2,600 × 2,850', note: '북창 1,220×1,000 · 문 900', preset: 'alpha' },
-    { name: '드레스룸·파우더', size: '1,700 × 3,490', note: '시스템장 양면 · 피난구 800', preset: 'dress' },
-    { name: '현관 · 현관팬트리', size: '1,700 + 1,100', note: '신발장·시스템선반·3연동 중문(①)', preset: 'overview' },
+    { name: '드레스룸·파우더', size: '1,700 × 3,490', note: '파우더장 · 시스템장 양면 · 피난구 800', preset: 'dress' },
+    { name: '현관 · 현관팬트리', size: '1,700 + 1,100', note: '신발장·시스템선반·3연동 중문(①)', preset: 'entry' },
     { name: '주방 팬트리1 (②)', size: '1,150 × 1,810', note: '가구도어 + 시스템 선반 수납', preset: 'kitchen' },
-    { name: '공용욕실 (욕실1)', size: '1,500 × 2,300', note: '천장고 2,170 · 욕조 1,460×740', preset: 'overview' },
-    { name: '부부욕실 (욕실2)', size: '1,600 × 2,300', note: '천장고 2,170 · 샤워부스 900', preset: 'dress' },
-    { name: '다용도실', size: '3,200 × 1,455', note: '워시타워 공간 · 북창 1,520×600', preset: 'kitchen' },
+    { name: '공용욕실 (욕실1)', size: '1,500 × 2,300', note: '천장고 2,170 · 욕조 1,460×740', preset: 'entry' },
+    { name: '부부욕실 (욕실2)', size: '1,600 × 2,300', note: '천장고 2,170 · 샤워부스 · 비데 기본', preset: 'dress' },
+    { name: '다용도실', size: '1,620 × 1,820', note: '워시타워 공간 · 북창 850×800', preset: 'kitchen' },
     { name: '복도 폭', size: '폭 1,100', note: '현관~거실 연결 동선', preset: 'overview' }
   ];
 
@@ -2394,6 +2559,7 @@
   // 10B. REPRESENTATIVE ROOM FOCUS, HIDE FURNITURE, BLUEPRINT DIMS & PHOTOREALISM
   // =========================================================================
   let focusedRoomId = null;
+  let isolateFocusedRoom = false; // Default: keep full house context when zooming; user can toggle isolation!
   let furnitureVisible = true;
   let photorealMode = false;
   let blueprintActive = false;
@@ -2416,13 +2582,24 @@
   const ROOM_NAMES = {
     living: '거실',
     kitchen: '주방 / 식당 · 팬트리',
-    master: '안방 & 발코니',
+    master: '안방 (확장)',
     bed2: '침실 2',
     bed1: '침실 1',
     alpha: '알파룸',
     dress: '드레스룸 · 욕실 2',
     entry: '현관 · 팬트리 · 욕실 1'
   };
+
+  function updateQuickRoomBarActive() {
+    const activeId = focusedRoomId || 'overview';
+    document.querySelectorAll('.quick-room-pill').forEach((btn) => {
+      const act = btn.dataset.room === activeId;
+      btn.classList.toggle('bg-blue-600', act);
+      btn.classList.toggle('text-white', act);
+      btn.classList.toggle('text-slate-300', !act);
+      btn.classList.toggle('hover:bg-slate-700/80', !act);
+    });
+  }
 
   function boxesOverlap(a, b, pad = 0.25) {
     return a.x1 <= b[2] + pad && a.x2 >= b[0] - pad && a.z1 <= b[3] + pad && a.z2 >= b[1] - pad;
@@ -2431,39 +2608,48 @@
   function applyRoomIsolation() {
     const notice = document.getElementById('furnEditNotice');
     const banner = document.getElementById('focusRoomBanner');
+    const isoBtn = document.getElementById('btnToggleIsolate');
+    const isLow = viewMode === 'cutaway' || viewMode === 'top';
+    updateQuickRoomBarActive();
+
     if (!focusedRoomId) {
-      // Show entire apartment
       roomIsolatable.forEach((r) => { r.obj.visible = true; });
       placedItems.forEach((it) => { it.mesh.visible = true; });
       banner.classList.add('hidden');
-      notice.className = 'p-2 rounded-xl bg-amber-500/15 border border-amber-400/35 text-[11px] text-amber-200 leading-snug';
-      notice.innerHTML = '<b>공간 선택 필요:</b> 3D 화면에서 <b>대표공간 이름</b>(거실·안방·침실 등)을 클릭해 상세 화면으로 들어가면 가구 배치·이동이 가능합니다.';
-      selectFurniture(null);
+      notice.className = 'p-2 rounded-xl bg-sky-500/15 border border-sky-400/35 text-[11px] text-sky-200 leading-snug';
+      notice.innerHTML = '<b>자유 배치 모드:</b> 아래 가구를 클릭해 바로 배치하고, 3D 화면에서 가구를 <b>클릭·드래그</b>해 자유롭게 이동·회전하세요.';
       dimOverallGroup.visible = dimDisplayMode === 'all' || dimDisplayMode === 'overall';
-      const isLow = viewMode === 'cutaway' || viewMode === 'top';
       fullOnlyMeshes.forEach((m) => { m.visible = !isLow; });
       return;
     }
 
-    dimOverallGroup.visible = false;
-    const box = ROOM_BOUNDS[focusedRoomId];
-    const isLow = viewMode === 'cutaway' || viewMode === 'top';
-    roomIsolatable.forEach((r) => {
-      const inside = boxesOverlap(r, box, 0.22);
-      r.obj.visible = inside;
-    });
-    if (isLow) {
-      fullOnlyMeshes.forEach((m) => { m.visible = false; });
+    if (isolateFocusedRoom) {
+      dimOverallGroup.visible = false;
+      const box = ROOM_BOUNDS[focusedRoomId];
+      roomIsolatable.forEach((r) => {
+        r.obj.visible = boxesOverlap(r, box, 0.22);
+      });
+      if (isLow) fullOnlyMeshes.forEach((m) => { m.visible = false; });
+      placedItems.forEach((it) => {
+        it.mesh.visible = it.x >= box[0] - 0.15 && it.x <= box[2] + 0.15 && it.z >= box[1] - 0.15 && it.z <= box[3] + 0.15;
+      });
+    } else {
+      roomIsolatable.forEach((r) => { r.obj.visible = true; });
+      placedItems.forEach((it) => { it.mesh.visible = true; });
+      dimOverallGroup.visible = dimDisplayMode === 'all' || dimDisplayMode === 'overall';
+      fullOnlyMeshes.forEach((m) => { m.visible = !isLow; });
     }
-    placedItems.forEach((it) => {
-      const inside = it.x >= box[0] - 0.15 && it.x <= box[2] + 0.15 && it.z >= box[1] - 0.15 && it.z <= box[3] + 0.15;
-      it.mesh.visible = inside;
-    });
 
-    document.getElementById('focusRoomTitle').textContent = `${ROOM_NAMES[focusedRoomId]} 상세 편집`;
+    document.getElementById('focusRoomTitle').textContent = `${ROOM_NAMES[focusedRoomId]} 집중 보기`;
+    if (isoBtn) {
+      isoBtn.textContent = isolateFocusedRoom ? '전체 구조 함께 보기' : '이 공간만 격리';
+      isoBtn.classList.toggle('bg-sky-600', isolateFocusedRoom);
+      isoBtn.classList.toggle('text-white', isolateFocusedRoom);
+      isoBtn.classList.toggle('bg-slate-700', !isolateFocusedRoom);
+    }
     banner.classList.remove('hidden');
     notice.className = 'p-2 rounded-xl bg-sky-500/15 border border-sky-400/40 text-[11px] text-sky-200 leading-snug';
-    notice.innerHTML = `<b>${ROOM_NAMES[focusedRoomId]} 편집 중:</b> 가구를 클릭해 배치하고, 배치된 가구는 <b>1번 클릭 활성화 후 드래그</b>해 이동하세요.`;
+    notice.innerHTML = `<b>${ROOM_NAMES[focusedRoomId]} 집중 중:</b> 가구를 클릭해 이 공간에 바로 배치하거나 드래그해 이동하세요.`;
   }
 
   function enterFocusRoom(roomId) {
@@ -2479,12 +2665,13 @@
     };
     const sx = isMirrored ? -1 : 1;
     setCameraGoal(p.pos[0] * sx, p.pos[1], p.pos[2], p.r, p.th * sx, p.ph);
-    showToast(`${ROOM_NAMES[roomId]} 상세 모드 · 가구 배치 및 이동이 활성화되었습니다`);
+    showToast(`${ROOM_NAMES[roomId]} 화면으로 이동했습니다`);
   }
 
   function exitFocusRoom() {
     if (!focusedRoomId) return;
     focusedRoomId = null;
+    isolateFocusedRoom = false;
     applyRoomIsolation();
     const p = ROOM_PRESETS[0];
     setCameraGoal(p.pos[0], p.pos[1], p.pos[2], p.r, p.th, p.ph);
@@ -2635,17 +2822,21 @@
         <div class="text-[10px] text-slate-400">${Math.round(spec.w * 100)}×${Math.round(spec.d * 100)} cm</div>
       `;
       btn.addEventListener('click', () => {
-        if (!focusedRoomId) {
-          showToast('먼저 3D 화면에서 대표공간(거실·안방·침실 등)을 클릭해 들어가세요');
-          return;
-        }
         if (!furnitureVisible) setFurnitureVisible(true);
-        const rb = ROOM_BOUNDS[focusedRoomId];
-        const spawnX = (rb[0] + rb[2]) / 2;
-        const spawnZ = (rb[1] + rb[3]) / 2;
+        let spawnX, spawnZ;
+        if (focusedRoomId && ROOM_BOUNDS[focusedRoomId]) {
+          const rb = ROOM_BOUNDS[focusedRoomId];
+          spawnX = (rb[0] + rb[2]) / 2;
+          spawnZ = (rb[1] + rb[3]) / 2;
+        } else {
+          const signX = isMirrored ? -1 : 1;
+          spawnX = Math.max(0.8, Math.min(13.8, camState.target.x * signX + CX));
+          spawnZ = Math.max(1.5, Math.min(9.8, camState.target.z + CZ));
+        }
         addFurnitureItem({ type: spec.type, x: spawnX, z: spawnZ, rot: 0 }, true);
+        saveLayoutToStorage();
         if (window.innerWidth < 768) setMobileSidebar(false);
-        showToast(`'${spec.name}' 배치 및 활성화됨 · 드래그해 위치를 맞추세요`);
+        showToast(`'${spec.name}' 배치됨 · 드래그해 위치를 맞추세요`);
       });
       grid.appendChild(btn);
     });
@@ -2777,22 +2968,36 @@
     updateIndirectLights();
   });
 
-  // Room Camera Presets
+  // Room Camera Presets (Sidebar + Floating Quick Room Jump Bar)
   function renderRoomPresets() {
     const grid = document.getElementById('roomPresetGrid');
+    const quickBar = document.getElementById('quickRoomBar');
     ROOM_PRESETS.forEach((p) => {
       const btn = document.createElement('button');
       btn.className = 'py-2 px-2.5 rounded-lg bg-slate-800/80 hover:bg-blue-600/30 border border-slate-700 hover:border-blue-500/50 text-xs font-medium text-slate-200 text-left transition truncate';
       btn.textContent = p.name;
       btn.addEventListener('click', () => {
-        if (p.id === 'overview') {
-          exitFocusRoom();
-        } else {
-          enterFocusRoom(p.id);
-        }
+        if (p.id === 'overview') exitFocusRoom();
+        else enterFocusRoom(p.id);
         if (window.innerWidth < 768) setMobileSidebar(false);
       });
       grid.appendChild(btn);
+
+      if (quickBar) {
+        const pill = document.createElement('button');
+        pill.dataset.room = p.id;
+        pill.className = `quick-room-pill px-2.5 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap transition ${p.id === 'overview' ? 'bg-blue-600 text-white' : 'text-slate-300 hover:bg-slate-700/80'}`;
+        pill.textContent = p.short || p.name;
+        pill.addEventListener('click', () => {
+          if (p.id === 'overview') {
+            if (focusedRoomId) exitFocusRoom();
+            else setCameraGoal(p.pos[0], p.pos[1], p.pos[2], p.r, p.th, p.ph);
+          } else {
+            enterFocusRoom(p.id);
+          }
+        });
+        quickBar.appendChild(pill);
+      }
     });
   }
 
@@ -2811,6 +3016,7 @@
           selectedItem.mesh.userData.mainMat.color.set(col);
         }
         renderItemColorSwatches(col);
+        saveLayoutToStorage();
       });
       box.appendChild(b);
     });
@@ -2821,6 +3027,7 @@
     selectedItem.rot = (selectedItem.rot + deg) % 360;
     selectedItem.mesh.rotation.y = (selectedItem.rot * Math.PI) / 180;
     updateSelectedDimsText();
+    saveLayoutToStorage();
   }
 
   function deleteSelected() {
@@ -2830,6 +3037,7 @@
     placedItems = placedItems.filter((it) => it.id !== selectedItem.id);
     selectFurniture(null);
     updateItemCount();
+    saveLayoutToStorage();
     showToast(`'${name}' 삭제됨`);
   }
 
@@ -2849,6 +3057,7 @@
       scaleZ: selectedItem.scaleZ,
       color: selectedItem.color
     }, true);
+    saveLayoutToStorage();
     showToast('가구가 복제되었습니다');
   });
 
@@ -2860,6 +3069,7 @@
     document.getElementById('valScaleX').textContent = `${e.target.value}%`;
     updateSelectedDimsText();
     updateSelectionRing();
+    saveLayoutToStorage();
   });
 
   document.getElementById('sliderScaleZ').addEventListener('input', (e) => {
@@ -2870,6 +3080,35 @@
     document.getElementById('valScaleZ').textContent = `${e.target.value}%`;
     updateSelectedDimsText();
     updateSelectionRing();
+    saveLayoutToStorage();
+  });
+
+  document.getElementById('inputWidthCm').addEventListener('change', (e) => {
+    if (!selectedItem) return;
+    const cm = Math.max(20, Math.min(500, Number(e.target.value) || Math.round(selectedItem.baseW * 100)));
+    const scaleX = cm / (selectedItem.baseW * 100);
+    selectedItem.scaleX = scaleX;
+    selectedItem.mesh.scale.x = scaleX;
+    const pct = Math.round(scaleX * 100);
+    document.getElementById('sliderScaleX').value = Math.max(40, Math.min(200, pct));
+    document.getElementById('valScaleX').textContent = `${pct}%`;
+    updateSelectedDimsText();
+    updateSelectionRing();
+    saveLayoutToStorage();
+  });
+
+  document.getElementById('inputDepthCm').addEventListener('change', (e) => {
+    if (!selectedItem) return;
+    const cm = Math.max(20, Math.min(400, Number(e.target.value) || Math.round(selectedItem.baseD * 100)));
+    const scaleZ = cm / (selectedItem.baseD * 100);
+    selectedItem.scaleZ = scaleZ;
+    selectedItem.mesh.scale.z = scaleZ;
+    const pct = Math.round(scaleZ * 100);
+    document.getElementById('sliderScaleZ').value = Math.max(40, Math.min(200, pct));
+    document.getElementById('valScaleZ').textContent = `${pct}%`;
+    updateSelectedDimsText();
+    updateSelectionRing();
+    saveLayoutToStorage();
   });
 
   // Sidebar Tabs & Mobile Drawer
@@ -2916,6 +3155,11 @@
   document.getElementById('btnBlueprintDims').addEventListener('click', () => setBlueprintMode(!blueprintActive));
   document.getElementById('btnPhotoreal').addEventListener('click', () => setPhotorealMode(!photorealMode));
   document.getElementById('btnExitFocusRoom').addEventListener('click', exitFocusRoom);
+  document.getElementById('btnToggleIsolate').addEventListener('click', () => {
+    isolateFocusedRoom = !isolateFocusedRoom;
+    applyRoomIsolation();
+    showToast(isolateFocusedRoom ? '선택한 공간만 격리해서 표시합니다' : '전체 집 구조를 함께 표시합니다');
+  });
 
   // Mobile First-Person Touch D-Pad wiring
   const fpDirMap = { up: 'ArrowUp', down: 'ArrowDown', left: 'ArrowLeft', right: 'ArrowRight' };
@@ -2976,10 +3220,92 @@
     showToast(isMirrored ? '좌우 대칭 라인으로 반전했습니다 (안방 우측)' : '기본 29558 평면도 방향으로 복원했습니다 (안방 좌측)');
   });
 
+  // LocalStorage Auto-Save & Shareable URL Link
+  const STORAGE_KEY = 'gsjpapt84a_expanded_layout_v2';
+  function serializeLayout() {
+    return placedItems.map(({ type, name, x, z, rot, scaleX, scaleZ, color }) => ({
+      t: type, n: name,
+      x: Math.round(x * 100) / 100,
+      z: Math.round(z * 100) / 100,
+      r: Math.round(rot),
+      sx: Math.round(scaleX * 100) / 100,
+      sz: Math.round(scaleZ * 100) / 100,
+      c: color
+    }));
+  }
+  function saveLayoutToStorage() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeLayout()));
+    } catch (_) {}
+  }
+  function loadCompactItems(arr) {
+    if (!Array.isArray(arr) || arr.length === 0) return false;
+    clearAllFurniture();
+    arr.forEach((it) => {
+      addFurnitureItem({
+        type: it.t || it.type,
+        name: it.n || it.name,
+        x: it.x,
+        z: it.z,
+        rot: it.r ?? it.rot ?? 0,
+        scaleX: it.sx ?? it.scaleX ?? 1,
+        scaleZ: it.sz ?? it.scaleZ ?? 1,
+        color: it.c || it.color
+      }, false);
+    });
+    return true;
+  }
+  function tryLoadInitialLayout() {
+    // 1. Check URL hash share payload (#layout=...)
+    if (location.hash && location.hash.startsWith('#layout=')) {
+      try {
+        const b64 = decodeURIComponent(location.hash.slice(8));
+        const json = decodeURIComponent(escape(atob(b64)));
+        if (loadCompactItems(JSON.parse(json))) {
+          showToast('공유된 인테리어 배치를 불러왔습니다');
+          return true;
+        }
+      } catch (_) {}
+    }
+    // 2. Check localStorage saved layout
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved && loadCompactItems(JSON.parse(saved))) {
+        return true;
+      }
+    } catch (_) {}
+    return false;
+  }
+
+  document.getElementById('btnShareLink').addEventListener('click', () => {
+    try {
+      const json = JSON.stringify(serializeLayout());
+      const b64 = btoa(unescape(encodeURIComponent(json)));
+      const shareUrl = `${location.origin}${location.pathname}#layout=${encodeURIComponent(b64)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(shareUrl).then(() => {
+          showToast('현재 배치 공유 링크가 클립보드에 복사되었습니다!');
+        }).catch(() => {
+          location.hash = `layout=${encodeURIComponent(b64)}`;
+          showToast('주소창 URL이 업데이트되었습니다. 주소를 복사해 공유하세요!');
+        });
+      } else {
+        location.hash = `layout=${encodeURIComponent(b64)}`;
+        showToast('주소창 URL이 업데이트되었습니다. 주소를 복사해 공유하세요!');
+      }
+    } catch (err) {
+      showToast('링크 생성 중 오류가 발생했습니다');
+    }
+  });
+
   // Preset & JSON Export/Import
-  document.getElementById('btnResetModelHouse').addEventListener('click', loadModelHousePreset);
+  document.getElementById('btnResetModelHouse').addEventListener('click', () => {
+    loadModelHousePreset();
+    saveLayoutToStorage();
+  });
   document.getElementById('btnClearFurniture').addEventListener('click', () => {
     clearAllFurniture();
+    saveLayoutToStorage();
     showToast('이동식 가구를 모두 비웠습니다 (붙박이·주방·욕실 유지)');
   });
 
@@ -3087,7 +3413,9 @@
   renderRoomPresets();
   renderRoomDimTable();
   setDimDisplayMode('all');
-  loadModelHousePreset();
+  if (!tryLoadInitialLayout()) {
+    loadModelHousePreset();
+  }
   applyLighting('day');
   handleResize();
   {
