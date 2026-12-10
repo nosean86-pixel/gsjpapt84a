@@ -555,6 +555,17 @@
         <p class="text-[10px] text-sky-300 text-center font-medium">드래그로 이동 · R키 90° 회전 · Del키 삭제</p>
       </div>
 
+      <!-- Photorealistic Model-House Photo-Zone Bar (shown in Photoreal Mode) -->
+      <div id="photoZoneBar" class="hidden absolute bottom-4 left-1/2 -translate-x-1/2 max-w-[94%] glass-panel px-2 py-1.5 rounded-2xl md:rounded-full flex items-center gap-1 overflow-x-auto no-scrollbar shadow-2xl z-20 border border-amber-400/45">
+        <span class="px-2 text-[11px] font-bold text-amber-300 whitespace-nowrap flex items-center gap-1"><i data-lucide="camera" class="w-3.5 h-3.5"></i>모델하우스 포토존</span>
+        <button data-photo="overview" class="photo-zone-btn px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-500 text-slate-950 whitespace-nowrap transition">실사 조감</button>
+        <button data-photo="living_art" class="photo-zone-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-200 hover:bg-slate-700/80 whitespace-nowrap transition">거실 아트월</button>
+        <button data-photo="ldk_view" class="photo-zone-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-200 hover:bg-slate-700/80 whitespace-nowrap transition">거실→주방 LDK</button>
+        <button data-photo="master_hotel" class="photo-zone-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-200 hover:bg-slate-700/80 whitespace-nowrap transition">안방 호텔뷰</button>
+        <button data-photo="kitchen_island" class="photo-zone-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-200 hover:bg-slate-700/80 whitespace-nowrap transition">주방 아일랜드</button>
+        <button data-photo="bed1_blue" class="photo-zone-btn px-2.5 py-1 rounded-full text-[11px] font-medium text-slate-200 hover:bg-slate-700/80 whitespace-nowrap transition">침실1 블루</button>
+      </div>
+
       <!-- Toast Notification -->
       <div id="toast" class="pointer-events-none opacity-0 transition-opacity duration-300 absolute bottom-5 left-1/2 -translate-x-1/2 glass-panel px-4 py-2 rounded-full text-xs font-medium text-white shadow-xl z-30"></div>
     </main>
@@ -637,8 +648,97 @@
   addRoomPointLight(13.6, 2.15, 3.7, 0xfff0d4, 0.28, 4.5);  // Dressing room
 
   // =========================================================================
-  // 3. PROCEDURAL CANVAS TEXTURES (Zero broken external URLs)
+  // 3. PROCEDURAL PBR TEXTURES (Albedo + Bump/Roughness for Photorealism)
   // =========================================================================
+  function makeWoodBumpTexture(plankLines = true) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 512;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 512, 512);
+    for (let i = 0; i < 450; i++) {
+      const v = 115 + Math.floor(Math.random() * 26);
+      ctx.fillStyle = `rgb(${v},${v},${v})`;
+      ctx.fillRect(0, Math.random() * 512, 512, 1 + Math.random() * 1.8);
+    }
+    if (plankLines) {
+      const ph = 512 / 8;
+      ctx.strokeStyle = '#383838';
+      ctx.lineWidth = 2;
+      for (let p = 0; p < 8; p++) {
+        const y = p * ph;
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(512, y); ctx.stroke();
+        const jx = ((p * 173) % 420) + 46;
+        ctx.beginPath(); ctx.moveTo(jx, y); ctx.lineTo(jx, y + ph); ctx.stroke();
+      }
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(4.5, 4.5);
+    return tex;
+  }
+
+  function makeWallPlasterBump() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    const img = ctx.createImageData(256, 256);
+    for (let i = 0; i < img.data.length; i += 4) {
+      const v = 122 + Math.floor(Math.random() * 12);
+      img.data[i] = img.data[i + 1] = img.data[i + 2] = v;
+      img.data[i + 3] = 255;
+    }
+    ctx.putImageData(img, 0, 0);
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(6, 3);
+    return tex;
+  }
+
+  function makeContactShadowTexture() {
+    const c = document.createElement('canvas');
+    c.width = 128; c.height = 128;
+    const ctx = c.getContext('2d');
+    const g = ctx.createRadialGradient(64, 64, 12, 64, 64, 62);
+    g.addColorStop(0.0, 'rgba(15, 23, 42, 0.34)');
+    g.addColorStop(0.55, 'rgba(15, 23, 42, 0.16)');
+    g.addColorStop(1.0, 'rgba(15, 23, 42, 0.0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(c);
+    return tex;
+  }
+
+  function makeTvScreenTexture() {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 288;
+    const ctx = c.getContext('2d');
+    const g = ctx.createLinearGradient(0, 0, 512, 288);
+    g.addColorStop(0, '#0f2942');
+    g.addColorStop(0.5, '#1e4e6e');
+    g.addColorStop(1, '#d9a574');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 512, 288);
+    // Soft abstract mountain/horizon art for model-house TV gallery mode
+    ctx.fillStyle = 'rgba(255,245,230,0.22)';
+    ctx.beginPath();
+    ctx.arc(370, 95, 42, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = 'rgba(15,23,42,0.45)';
+    ctx.beginPath();
+    ctx.moveTo(0, 288); ctx.lineTo(140, 175); ctx.lineTo(270, 225); ctx.lineTo(410, 155); ctx.lineTo(512, 210); ctx.lineTo(512, 288);
+    ctx.closePath();
+    ctx.fill();
+    const tex = new THREE.CanvasTexture(c);
+    tex.encoding = THREE.sRGBEncoding;
+    return tex;
+  }
+
+  const woodBumpTex = makeWoodBumpTexture(true);
+  const wallBumpTex = makeWallPlasterBump();
+  const contactShadowTex = makeContactShadowTexture();
+  const tvScreenTex = makeTvScreenTexture();
+
   function makeWoodTexture(baseHex, grainHex, plankLines = true, herringbone = false) {
     const c = document.createElement('canvas');
     c.width = 512; c.height = 512;
@@ -771,15 +871,19 @@
     { id: 'minimal', name: '미니멀 화이트', preview: '#f8fafc', tex: null, color: 0xf4f3ef }
   ];
 
-  // Shared Materials
+  // Shared Materials (PBR with Bump & EnvMap support)
   const mainFloorMat = new THREE.MeshStandardMaterial({
     map: FLOOR_FINISHES[0].tex(),
-    roughness: 0.65,
+    bumpMap: woodBumpTex,
+    bumpScale: 0.008,
+    roughness: 0.62,
     metalness: 0.04
   });
   const wallMat = new THREE.MeshStandardMaterial({
     color: 0xf3f1ec,
-    roughness: 0.85,
+    bumpMap: wallBumpTex,
+    bumpScale: 0.003,
+    roughness: 0.86,
     metalness: 0.02
   });
   const extWallMat = new THREE.MeshStandardMaterial({
@@ -788,7 +892,7 @@
   });
   const artWallMat = new THREE.MeshStandardMaterial({
     map: ARTWALL_FINISHES[0].tex(),
-    roughness: 0.28,
+    roughness: 0.24,
     metalness: 0.08
   });
   const bathTileFloorMat = new THREE.MeshStandardMaterial({
@@ -1521,7 +1625,7 @@
       ledMeshes.push(led);
     } else if (type === 'tv_wall') {
       part(w, h, d, 0, 1.38, 0, mainMat);
-      part(w - 0.06, h - 0.06, 0.02, 0, 1.38, d / 2 + 0.005, new THREE.MeshStandardMaterial({ color: 0x1e3a5f, roughness: 0.15, metalness: 0.4 }));
+      part(w - 0.06, h - 0.06, 0.02, 0, 1.38, d / 2 + 0.005, new THREE.MeshStandardMaterial({ map: tvScreenTex, emissive: 0x1e3a5f, emissiveIntensity: 0.25, roughness: 0.12, metalness: 0.2 }));
     } else if (type === 'bed_king' || type === 'bed_queen' || type === 'bed_single') {
       // Upholstered frame + under-bed LED
       part(w, 0.24, d, 0, 0.16, 0, mainMat);
@@ -1669,6 +1773,20 @@
       foliage.position.set(0, 0.96, 0);
       foliage.castShadow = true;
       g.add(foliage);
+    }
+
+    // Soft floor contact shadow (Ambient Occlusion decal) under furniture for photoreal grounding
+    if (type !== 'rug_rect' && type !== 'rug_round' && type !== 'tv_wall') {
+      const aoMat = new THREE.MeshBasicMaterial({
+        map: contactShadowTex,
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false
+      });
+      const aoPlane = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.24, d * 1.24), aoMat);
+      aoPlane.rotation.x = -Math.PI / 2;
+      aoPlane.position.y = 0.004;
+      g.add(aoPlane);
     }
 
     // Store primary material ref for instant recoloring
@@ -2110,7 +2228,7 @@
     if (pointerState === 'orbit') {
       camState.goalTheta -= dx * 0.007;
       if (viewMode !== 'top') {
-        camState.goalPhi = Math.max(0.08, Math.min(1.48, camState.goalPhi - dy * 0.006));
+        camState.goalPhi = Math.max(0.08, Math.min(1.56, camState.goalPhi - dy * 0.006));
       }
       return;
     }
@@ -2170,7 +2288,7 @@
   canvas.addEventListener('wheel', (e) => {
     e.preventDefault();
     if (viewMode === 'fp') return;
-    camState.goalRadius = Math.max(2.6, Math.min(MAX_RADIUS, camState.goalRadius * (1 + e.deltaY * 0.001)));
+    camState.goalRadius = Math.max(1.4, Math.min(MAX_RADIUS, camState.goalRadius * (1 + e.deltaY * 0.001)));
   }, { passive: false });
 
   // Keyboard shortcuts (WASD in FP + R rotate + Delete)
@@ -2711,23 +2829,35 @@
     }
   }
 
-  // Model-House Photorealistic Rendering Engine (PMREM Studio Env + Warm Recessed Downlights + PBR Sheen)
+  // Model-House Photorealistic Rendering Engine (High-Res HDRI Studio Env + Curtains + Pendant + Sun Pools + Eye-Level Photo Zones)
+  const photorealDecorGroup = new THREE.Group();
+  aptRoot.add(photorealDecorGroup);
+
   function createStudioEnvMap() {
     if (photorealEnvMap) return photorealEnvMap;
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 256;
+    c.width = 1024; c.height = 512;
     const ctx = c.getContext('2d');
-    const grad = ctx.createLinearGradient(0, 0, 0, 256);
-    grad.addColorStop(0.0, '#fff9ef');
-    grad.addColorStop(0.45, '#e8eff7');
-    grad.addColorStop(0.55, '#d7cbbd');
-    grad.addColorStop(1.0, '#786e63');
+    // Architectural daylight sky + warm interior bounce HDR-like gradient
+    const grad = ctx.createLinearGradient(0, 0, 0, 512);
+    grad.addColorStop(0.0, '#fffdf8');
+    grad.addColorStop(0.28, '#eef5fc');
+    grad.addColorStop(0.48, '#f5efe6');
+    grad.addColorStop(0.54, '#dfd3c3');
+    grad.addColorStop(0.75, '#b8a895');
+    grad.addColorStop(1.0, '#6e6357');
     ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, 512, 256);
-    // Bright window light panels for glossy marble/glass reflections
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(60, 48, 120, 72);
-    ctx.fillRect(280, 48, 140, 72);
+    ctx.fillRect(0, 0, 1024, 512);
+    // Soft bright softbox window panels for realistic marble/glass specular reflections
+    const panels = [[110, 95, 220, 130], [440, 85, 260, 140], [780, 100, 180, 120]];
+    panels.forEach(([x, y, w, h]) => {
+      const pg = ctx.createRadialGradient(x + w / 2, y + h / 2, 10, x + w / 2, y + h / 2, w * 0.65);
+      pg.addColorStop(0, 'rgba(255,253,245,1.0)');
+      pg.addColorStop(0.6, 'rgba(255,250,240,0.85)');
+      pg.addColorStop(1, 'rgba(255,250,240,0.0)');
+      ctx.fillStyle = pg;
+      ctx.fillRect(x - 40, y - 40, w + 80, h + 80);
+    });
     const tex = new THREE.CanvasTexture(c);
     tex.mapping = THREE.EquirectangularReflectionMapping;
     tex.encoding = THREE.sRGBEncoding;
@@ -2739,19 +2869,179 @@
     return photorealEnvMap;
   }
 
-  // Build subtle warm model-house recessed ceiling downlight fixtures (매입등)
-  const dlMat = new THREE.MeshBasicMaterial({ color: 0xfff4d9 });
+  // Build model-house sheer chiffon curtains, dining pendant chandelier, sunlit floor pools, baseboards & framed art
+  function buildPhotorealModelHouseDecor() {
+    // 1. Sheer White Pleated Chiffon Curtains on 4Bay South Windows
+    const sheerMat = new THREE.MeshStandardMaterial({
+      color: 0xffffff,
+      transparent: true,
+      opacity: 0.72,
+      roughness: 0.92,
+      metalness: 0.0,
+      side: THREE.DoubleSide
+    });
+    const drapeMat = new THREE.MeshStandardMaterial({ color: 0xe6e0d6, roughness: 0.88 });
+    const curtainWindows = [
+      { x1: 0.20, x2: 3.64, z: 9.58 },   // 안방 확장 남창
+      { x1: 4.00, x2: 8.40, z: 10.48 },  // 거실 대형 남창
+      { x1: 8.72, x2: 11.28, z: 10.48 }, // 침실2 남창
+      { x1: 11.60, x2: 14.48, z: 10.48 } // 침실1 남창
+    ];
+    curtainWindows.forEach(({ x1, x2, z }) => {
+      const span = x2 - x1;
+      // Side heavy linen drapes (left & right framing)
+      const sideW = Math.min(0.42, span * 0.14);
+      [x1 + sideW / 2, x2 - sideW / 2].forEach((sx) => {
+        const dr = new THREE.Mesh(new THREE.BoxGeometry(sideW, 2.24, 0.09), drapeMat);
+        dr.position.set(px(sx), 1.13, pz(z));
+        dr.castShadow = true;
+        photorealDecorGroup.add(dr);
+      });
+      // Pleated sheer chiffon folds across the window
+      const folds = Math.max(10, Math.floor(span * 7));
+      const step = (span - sideW * 1.4) / folds;
+      for (let i = 0; i < folds; i++) {
+        const fx = x1 + sideW * 0.7 + (i + 0.5) * step;
+        const fold = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 2.22, 8), sheerMat);
+        fold.position.set(px(fx), 1.12, pz(z + (i % 2 === 0 ? 0.015 : -0.015)));
+        photorealDecorGroup.add(fold);
+      }
+      // Subtle warm sunlit floor pool streaming through the south window
+      const sunPoolCanvas = document.createElement('canvas');
+      sunPoolCanvas.width = 256; sunPoolCanvas.height = 256;
+      const sctx = sunPoolCanvas.getContext('2d');
+      const sg = sctx.createLinearGradient(0, 256, 0, 0);
+      sg.addColorStop(0.0, 'rgba(255, 244, 214, 0.34)');
+      sg.addColorStop(0.65, 'rgba(255, 244, 214, 0.14)');
+      sg.addColorStop(1.0, 'rgba(255, 244, 214, 0.0)');
+      sctx.fillStyle = sg;
+      sctx.fillRect(0, 0, 256, 256);
+      const sunPoolTex = new THREE.CanvasTexture(sunPoolCanvas);
+      const sunPool = new THREE.Mesh(
+        new THREE.PlaneGeometry(span * 0.86, 1.85),
+        new THREE.MeshBasicMaterial({ map: sunPoolTex, transparent: true, depthWrite: false })
+      );
+      sunPool.rotation.x = -Math.PI / 2;
+      sunPool.position.set(px((x1 + x2) / 2), 0.008, pz(z - 0.95));
+      photorealDecorGroup.add(sunPool);
+    });
+
+    // 2. Model-House Designer Dining Pendant Chandelier (above dining table x=6.35, z=5.35)
+    const brassMat = new THREE.MeshStandardMaterial({ color: 0xd4af6a, roughness: 0.25, metalness: 0.85 });
+    const globeMat = new THREE.MeshStandardMaterial({ color: 0xfff8e7, emissive: 0xffe0a3, emissiveIntensity: 1.1, roughness: 0.15 });
+    const bar = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.025, 0.025), brassMat);
+    bar.position.set(px(6.35), 1.72, pz(5.35));
+    photorealDecorGroup.add(bar);
+    [-0.45, 0.45].forEach((ox) => {
+      const wire = new THREE.Mesh(new THREE.CylinderGeometry(0.004, 0.004, 0.58, 6), brassMat);
+      wire.position.set(px(6.35 + ox), 2.01, pz(5.35));
+      photorealDecorGroup.add(wire);
+    });
+    [-0.42, -0.14, 0.14, 0.42].forEach((ox) => {
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.068, 16, 16), globeMat);
+      orb.position.set(px(6.35 + ox), 1.66, pz(5.35));
+      photorealDecorGroup.add(orb);
+    });
+
+    // 3. Framed Architectural Gallery Art on Living Sofa Wall (x=3.95, z=8.45)
+    const frameMat = new THREE.MeshStandardMaterial({ color: 0x262930, roughness: 0.4, metalness: 0.3 });
+    const artCanvas = document.createElement('canvas');
+    artCanvas.width = 256; artCanvas.height = 320;
+    const actx = artCanvas.getContext('2d');
+    actx.fillStyle = '#f5f2eb'; actx.fillRect(0, 0, 256, 320);
+    actx.fillStyle = '#d4c8b8'; actx.beginPath(); actx.arc(128, 145, 76, 0, Math.PI * 2); actx.fill();
+    actx.fillStyle = '#394860'; actx.fillRect(58, 178, 140, 88);
+    actx.fillStyle = '#c59b6d'; actx.beginPath(); actx.arc(162, 118, 28, 0, Math.PI * 2); actx.fill();
+    const artTex = new THREE.CanvasTexture(artCanvas);
+    artTex.encoding = THREE.sRGBEncoding;
+    const artFrame = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.96, 0.74), frameMat);
+    artFrame.position.set(px(3.94), 1.48, pz(8.45));
+    photorealDecorGroup.add(artFrame);
+    const artFace = new THREE.Mesh(new THREE.BoxGeometry(0.01, 0.88, 0.66), new THREE.MeshStandardMaterial({ map: artTex, roughness: 0.6 }));
+    artFace.position.set(px(3.96), 1.48, pz(8.45));
+    photorealDecorGroup.add(artFace);
+
+    // 4. Kitchen Island Decor (Espresso machine & ceramic fruit bowl)
+    const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.10, 0.08, 20), ceramicMat);
+    bowl.position.set(px(6.42), 0.94, pz(3.82));
+    photorealDecorGroup.add(bowl);
+    const espresso = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.30, 0.28), darkMetalMat);
+    espresso.position.set(px(7.45), 1.05, pz(1.56));
+    photorealDecorGroup.add(espresso);
+
+    // 5. Architectural White Baseboards (걸레받이) in Living Room & Expanded Master Bedroom
+    const trimMat = new THREE.MeshStandardMaterial({ color: 0xf4f3ef, roughness: 0.55 });
+    [
+      [0.03, 0.07, 4.25, 3.94, 0.035, 7.60],  // 거실 서측 벽 걸레받이
+      [0.03, 0.07, 3.72, 8.46, 0.035, 8.70],  // 거실 아트월 하단 걸레받이
+      [0.03, 0.07, 4.15, 0.14, 0.035, 7.58],  // 안방 서측 벽 걸레받이
+      [0.03, 0.07, 3.25, 3.75, 0.035, 8.05]   // 안방 동측 벽 걸레받이
+    ].forEach(([w, h, d, x, y, z]) => {
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), trimMat);
+      m.position.set(px(x), y, pz(z));
+      photorealDecorGroup.add(m);
+    });
+  }
+  buildPhotorealModelHouseDecor();
+  photorealDecorGroup.visible = false;
+
+  // Build subtle warm model-house recessed ceiling downlight fixtures (매입등 + 할로겐 글로우)
+  const dlMat = new THREE.MeshBasicMaterial({ color: 0xfff8e6 });
+  const dlHaloMat = new THREE.MeshBasicMaterial({ color: 0xffe4ad, transparent: true, opacity: 0.32, side: THREE.DoubleSide, depthWrite: false });
   [
-    [5.2, 7.6], [7.2, 7.6], [5.2, 9.4], [7.2, 9.4], // 거실 매입등
-    [5.6, 3.4], [7.1, 3.4], [6.4, 5.2],             // 주방/식당
-    [1.4, 6.6], [2.6, 7.6],                         // 안방
+    [4.9, 7.2], [7.4, 7.2], [4.9, 9.6], [7.4, 9.6], // 거실 매입등
+    [5.6, 2.8], [7.0, 2.8], [5.4, 4.6], [7.2, 4.6], // 주방/식당
+    [1.2, 6.4], [2.7, 6.4], [1.2, 8.7], [2.7, 8.7], // 안방 확장 매입등
     [9.8, 8.6], [13.0, 8.6], [9.4, 2.0]             // 침실2, 침실1, 알파룸
   ].forEach(([dx, dz]) => {
-    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.02, 16), dlMat);
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.02, 16), dlMat);
     m.position.set(px(dx), CEIL_H - 0.015, pz(dz));
     photorealDownlights.add(m);
+    const halo = new THREE.Mesh(new THREE.CircleGeometry(0.22, 20), dlHaloMat);
+    halo.rotation.x = Math.PI / 2;
+    halo.position.set(px(dx), CEIL_H - 0.028, pz(dz));
+    photorealDownlights.add(halo);
   });
   photorealDownlights.visible = false;
+
+  // Eye-level Model-House Photo-Zone Camera Presets
+  const PHOTO_ZONES = {
+    overview:       { tx: 0.0, ty: 0.5, tz: 0.4, r: 15.8, th: 0.28, ph: 0.92, fov: 44, ceil: false, label: '실사 조감' },
+    living_art:     { tx: px(7.6), ty: 1.18, tz: pz(8.4), r: 3.1, th: -1.18, ph: 1.48, fov: 52, ceil: true, label: '거실 아트월 뷰' },
+    ldk_view:       { tx: px(6.4), ty: 1.25, tz: pz(4.4), r: 5.2, th: 0.06, ph: 1.50, fov: 52, ceil: true, label: '거실→주방 LDK 뷰' },
+    master_hotel:   { tx: px(1.5), ty: 1.12, tz: pz(7.2), r: 2.6, th: 0.72, ph: 1.44, fov: 54, ceil: true, label: '안방 호텔뷰' },
+    kitchen_island: { tx: px(6.8), ty: 1.22, tz: pz(2.8), r: 2.9, th: -0.58, ph: 1.44, fov: 52, ceil: true, label: '주방 아일랜드 뷰' },
+    bed1_blue:      { tx: px(12.6), ty: 1.15, tz: pz(8.6), r: 2.4, th: 0.65, ph: 1.44, fov: 54, ceil: true, label: '침실1 블루 뷰' }
+  };
+
+  function applyPhotoZone(zoneKey) {
+    const z = PHOTO_ZONES[zoneKey];
+    if (!z) return;
+    if (focusedRoomId) { focusedRoomId = null; isolateFocusedRoom = false; applyRoomIsolation(); }
+    ceilingGroup.visible = z.ceil;
+    document.getElementById('chkCeiling').checked = z.ceil;
+    camera.fov = z.fov;
+    camera.updateProjectionMatrix();
+    const sx = isMirrored ? -1 : 1;
+    camState.goalTarget.set(z.tx * sx, z.ty, z.tz);
+    camState.goalRadius = zoneKey === 'overview' ? computeFittedRadius(z.r) : z.r;
+    camState.goalTheta = z.th * sx;
+    camState.goalPhi = z.ph;
+
+    document.querySelectorAll('.photo-zone-btn').forEach((b) => {
+      const act = b.dataset.photo === zoneKey;
+      b.classList.toggle('bg-amber-500', act);
+      b.classList.toggle('text-slate-950', act);
+      b.classList.toggle('font-semibold', act);
+      b.classList.toggle('text-slate-200', !act);
+      b.classList.toggle('font-medium', !act);
+    });
+    showToast(`모델하우스 포토존: ${z.label}`);
+  }
+
+  document.querySelectorAll('.photo-zone-btn').forEach((b) => {
+    b.addEventListener('click', () => applyPhotoZone(b.dataset.photo));
+  });
 
   function setPhotorealMode(on) {
     photorealMode = on;
@@ -2760,44 +3050,55 @@
     btn.classList.toggle('text-slate-950', on);
     btn.classList.toggle('bg-slate-800/85', !on);
     btn.classList.toggle('text-amber-200', !on);
+    document.getElementById('photoZoneBar').classList.toggle('hidden', !on);
 
     if (on) {
       if (blueprintActive) { blueprintActive = false; document.getElementById('btnBlueprintDims').classList.remove('bg-teal-600', 'text-white'); }
       if (viewMode === 'top' || viewMode === 'cutaway') applyViewMode('full');
       scene.environment = createStudioEnvMap();
-      scene.background = new THREE.Color(0xdbe5f0); // Bright airy model-house daylight backdrop
-      basePlate.material.color.setHex(0xcbd5e1);
+      scene.background = new THREE.Color(0xe6eef6); // Bright airy model-house daylight backdrop
+      basePlate.material.color.setHex(0xd6dee8);
       // Warm model-house sunlight + balanced GI fill + glowing indirect LEDs
-      sunLight.color.setHex(0xfff1dc);
-      sunLight.intensity = 1.28;
-      sunLight.position.set(4.5, 11.5, 14.5);
-      hemiLight.color.setHex(0xfffaf0);
-      hemiLight.groundColor.setHex(0xc4b5a5);
-      hemiLight.intensity = 0.88;
-      fillLight.intensity = 0.45;
-      renderer.toneMappingExposure = 1.18;
-      // Realistic glossy/matte PBR tuning matching the model house video
-      mainFloorMat.roughness = 0.36; mainFloorMat.metalness = 0.08;
-      artWallMat.roughness = 0.14; artWallMat.metalness = 0.12;
-      counterMat.roughness = 0.12;
-      smokedMirrorMat.roughness = 0.06; smokedMirrorMat.metalness = 0.92;
+      sunLight.color.setHex(0xfff4e0);
+      sunLight.intensity = 1.38;
+      sunLight.position.set(4.2, 10.5, 14.8);
+      hemiLight.color.setHex(0xfffcf5);
+      hemiLight.groundColor.setHex(0xd1c2b0);
+      hemiLight.intensity = 0.96;
+      fillLight.intensity = 0.52;
+      renderer.toneMappingExposure = 1.22;
+      // Realistic glossy/matte PBR tuning matching model house photography
+      mainFloorMat.roughness = 0.30; mainFloorMat.metalness = 0.08; mainFloorMat.bumpScale = 0.012;
+      artWallMat.roughness = 0.12; artWallMat.metalness = 0.14;
+      counterMat.roughness = 0.10;
+      smokedMirrorMat.roughness = 0.05; smokedMirrorMat.metalness = 0.94;
       indirectEnabled = true;
       document.getElementById('chkIndirectLED').checked = true;
-      indirectLights.forEach((il) => { il.light.intensity = il.baseIntensity * 1.55; });
+      indirectLights.forEach((il) => { il.light.intensity = il.baseIntensity * 1.75; });
       ledMeshes.forEach((m) => { m.visible = true; });
       photorealDownlights.visible = true;
+      photorealDecorGroup.visible = true;
       setDimDisplayMode('off');
-      showToast('모델하우스 실사화 모드 적용 · 반사·간접조명·채광 활성화');
+      // Immediately jump to the signature Living Room Model-House Photo Shot!
+      applyPhotoZone('living_art');
+      showToast('모델하우스 실사화 모드 · 하단 포토존에서 실내 컷을 둘러보세요');
     } else {
       scene.environment = null;
       basePlate.material.color.setHex(0x1e293b);
-      mainFloorMat.roughness = 0.65; mainFloorMat.metalness = 0.04;
-      artWallMat.roughness = 0.28; artWallMat.metalness = 0.08;
+      mainFloorMat.roughness = 0.62; mainFloorMat.metalness = 0.04; mainFloorMat.bumpScale = 0.008;
+      artWallMat.roughness = 0.24; artWallMat.metalness = 0.08;
       counterMat.roughness = 0.22;
       smokedMirrorMat.roughness = 0.12; smokedMirrorMat.metalness = 0.78;
       photorealDownlights.visible = false;
+      photorealDecorGroup.visible = false;
+      ceilingGroup.visible = false;
+      document.getElementById('chkCeiling').checked = false;
+      camera.fov = 44;
+      camera.updateProjectionMatrix();
       applyLighting(currentLightMode);
       setDimDisplayMode('all');
+      const p = ROOM_PRESETS[0];
+      setCameraGoal(p.pos[0], p.pos[1], p.pos[2], p.r, p.th, p.ph);
       showToast('기본 3D 설계 모드로 돌아왔습니다');
     }
   }
